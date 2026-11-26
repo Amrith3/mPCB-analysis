@@ -199,15 +199,6 @@ def last_values(v, key, start, end, last_s=120):
     return x[~np.isnan(x)]
 
 
-def steady(v, key, start, end):
-    """Median and quartiles of v[key] in the last 2 min recorded at one dose, or None with fewer
-    than 3 values."""
-    x = last_values(v, key, start, end)
-    if len(x) < 3:
-        return None
-    return np.median(x), np.percentile(x, 25), np.percentile(x, 75)
-
-
 def with_gaps(v, key, longest_s=60):
     """Minutes and the values of v[key] for a line plot: joined where they are at most 1 min apart,
     broken (a nan) where more is missing."""

@@ -1,15 +1,6 @@
-"""Plotting: the figure style and the panels the figure scripts share.
-
-The filter figures (scripts/ecg_filter_steps.py, scripts/ppg_vitals.py) build each row up in three steps:
-step 1 the signal's spectrum, step 2 the filter's gain, step 3 the spectrum before and after the
-filter. figure_style() is the style of the other figures: Arial 8 pt, thin axes, no box.
-"""
+"""Plotting: the figure style (figure_style: Arial 8 pt, thin axes, no box), panel letters and saving."""
 import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.ticker import FuncFormatter, NullFormatter
-from scipy.signal import welch
 
-from .filters import gain_db
 from .recording import output
 
 INK = "#0b0b0b"
@@ -50,56 +41,3 @@ def save(fig, name, folder=""):
 def plain(value, position):
     """Tick label without trailing zeros (axis formatter)."""
     return f"{value:f}".rstrip("0").rstrip(".")
-
-
-def frequency_axis(fs):
-    """A frequency axis from 0.1 Hz to half the sampling rate, with plain tick labels."""
-    plt.xlim(0.1, fs / 2)
-    ticks = []
-    for f in [0.1, 0.3, 1, 3, 10, 30, 100]:
-        if f < 0.8 * fs / 2:
-            ticks.append(f)
-    labels = [str(f) for f in ticks]
-    ticks.append(fs / 2)
-    labels.append(str(round(fs / 2)))
-    plt.xticks(ticks, labels)
-    plt.minorticks_off()
-    plt.xlabel("frequency (Hz)")
-
-
-def step1_amplitude(x, fs, unit):
-    """Step 1: the amplitude of each frequency in the signal (Welch spectrum, 8 s pieces), log axes."""
-    f, power = welch(x, fs=fs, nperseg=min(len(x), int(8 * fs)), scaling="spectrum")
-    plt.loglog(f[1:], np.sqrt(2 * power[1:]))
-    frequency_axis(fs)
-    plt.gca().yaxis.set_major_formatter(FuncFormatter(plain))
-    plt.gca().yaxis.set_minor_formatter(NullFormatter())
-    plt.title("1. FFT of the signal: amplitude (" + unit + ")")
-
-
-def power_spectrum(x, fs):
-    """The power spectrum of the signal in dB (Welch, 8 s pieces)."""
-    f, p = welch(x, fs=fs, nperseg=min(len(x), int(8 * fs)))
-    plt.semilogx(f[1:], 10 * np.log10(p[1:]))
-    frequency_axis(fs)
-    plt.title("power spectrum of the signal (dB)")
-
-
-def step2_gain(answer, fs):
-    """Step 2: the filter's gain in dB at each frequency, from its impulse response (filters.gain_db)."""
-    f, gain = gain_db(answer, fs)
-    plt.semilogx(f[1:], gain[1:])
-    frequency_axis(fs)
-    plt.title("2. the filter: gain (dB)")
-
-
-def step3_before_after(before, after, fs):
-    """Step 3: the power spectrum before (grey) and after the filter, in dB."""
-    piece = min(len(after), int(8 * fs))
-    f, p_before = welch(before, fs=fs, nperseg=piece)
-    f, p_after = welch(after, fs=fs, nperseg=piece)
-    plt.semilogx(f[1:], 10 * np.log10(p_before[1:]), color="0.7", label="before")
-    plt.semilogx(f[1:], 10 * np.log10(p_after[1:] + 1e-20), label="after")
-    frequency_axis(fs)
-    plt.title("3. power spectrum (dB)")
-    plt.legend(fontsize=7)

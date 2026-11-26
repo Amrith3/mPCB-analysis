@@ -1,10 +1,7 @@
-"""One murine ECG recording as four panels: the ECG, the averaged beat, the beat intervals and the heart
-rate, with the traces smoothed by a Gaussian filter for display.
+"""Thesis figure: the reference recording (mpcb.recording.FILE) as four panels: the ECG, the averaged beat,
+the beat intervals and the heart rate, with the traces smoothed by a Gaussian filter for display.
 
-    python early/ecg_example.py FILE OUT [SIGMA_MS SHOW_START_S SHOW_LEN_S RR_MIN RR_MAX HR_MIN HR_MAX]
-    Thesis figure:   data/mouse_isoflurane_20261022/mouse_30g/mice_anest_20261022_145430.csv reference_recording_oct
-                     0.5 600 2 150 180 340 390
-    (the figure is saved in outputs/early/OUT.png)
+    py -3.13 thesis/fig_reference_recording.py      saves outputs/thesis/reference_recording.png
 
 ECG: mains notches at 50 Hz and its harmonics, then the repo's 3 Hz high-pass (filters.ecg_highpass), which
 removes the slow baseline movement with breathing without changing the QRS height.
@@ -27,14 +24,12 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
 from mpcb import analysis, filters  # noqa: E402
 from mpcb import plotting as panels  # noqa: E402
-from mpcb.recording import output  # noqa: E402
+from mpcb.recording import FILE, output  # noqa: E402
 
-FILE, OUT = sys.argv[1], sys.argv[2]
-arg = [float(a) for a in sys.argv[3:]] + [None] * 7
-SIGMA_MS = arg[0] or 0.5
-SHOW_S = (arg[1] or 100.0, (arg[1] or 100.0) + (arg[2] or 2.0))
-RR_RANGE = (arg[3] or 220, arg[4] or 280)
-HR_RANGE = (arg[5] or 220, arg[6] or 265)
+SIGMA_MS = 0.5
+SHOW_S = (600.0, 602.0)       # the 2 s of the ECG shown
+RR_RANGE = (150, 180)         # ms, axis of the interval histogram
+HR_RANGE = (340, 390)         # min-1, axis of the heart rate
 BEAT_MS = (-40, 40)
 WINDOW_S = 5
 
@@ -130,5 +125,5 @@ ax.set_ylim(*HR_RANGE)
 ax.set_xlabel("Time (s)")
 ax.set_ylabel("Heart rate (beats/min)")
 panels.letter(ax, "D")
-fig.savefig(output("early", OUT + ".png"), dpi=300)
+fig.savefig(output("thesis", "reference_recording.png"), dpi=300)
 print("5 s heart rate first/last: %.0f / %.0f" % (hr[0], hr[-1]))

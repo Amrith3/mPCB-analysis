@@ -39,10 +39,11 @@ def output(*parts):
 
 
 def all_files():
-    """Every recording in data/, sorted by folder and name; every zip is unzipped first if needed."""
-    for z in glob.glob(os.path.join(DATA, "*.zip")):
+    """Every isoflurane recording in data/ (not the bench recordings on human skin), sorted by folder and
+    name; every zip is unzipped first if needed."""
+    for z in glob.glob(os.path.join(DATA, "mouse_isoflurane_*.zip")):
         unzip(os.path.basename(z)[:-4])
-    return sorted(glob.glob(os.path.join(DATA, "*", "**", "*.csv"), recursive=True))
+    return sorted(glob.glob(os.path.join(DATA, "mouse_isoflurane_*", "**", "*.csv"), recursive=True))
 
 
 class Recording:
@@ -202,23 +203,6 @@ class Recording:
     def breaths(self):
         """Times (s) and rates (breaths per minute) of the single breaths (analysis.breaths)."""
         return analysis.breaths(self.breathing_band(), self.t_ppg, self.fs_ppg)
-
-    def averaged_beat(self, half_ms=100, r=None):
-        """Times (ms from R) and the median ECG beat (µV) around the R waves, mains fitted out."""
-        if r is None:
-            r = self.r_waves()
-        half = int(half_ms * self.fs_ecg / 1000)
-        beat = analysis.averaged(self.ecg_without_mains(), r, half)
-        return 1000 * np.arange(-half, half) / self.fs_ecg, beat
-
-    def averaged_pulse(self, half_ms=150, r=None):
-        """Times (ms from R) and the median PPG heart-band pulse (nA) around the ECG's R waves."""
-        if r is None:
-            r = self.r_waves()
-        half = int(half_ms * self.fs_ppg / 1000)
-        pulses = np.searchsorted(self.t_ppg, self.t_ecg[r])
-        pulse = analysis.averaged(self.heart_band(), pulses, half)
-        return 1000 * np.arange(-half, half) / self.fs_ppg, pulse
 
     # signal quality -----------------------------------------------------------------------------
 

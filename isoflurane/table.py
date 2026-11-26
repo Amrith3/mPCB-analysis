@@ -110,3 +110,8 @@ write(vitals, "vitals.csv")
 write(ecg, "ecg.csv")
 write(signal, "snr_hrv.csv")
 write(rows, "table.csv")
+
+print("Heart rate per dose, mean ± SD of the two mice (Mouse 1: the mean of its two runs):")
+for dose, values in stats.per_dose("hr").items():
+    m, s, n = stats.mean_sd(stats.per_mouse(values))
+    print("  %g %%: %.1f ± %.2f beats/min (n = %d)" % (dose, m, s, n))

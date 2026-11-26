@@ -121,29 +121,3 @@ def click(fs):
     x = np.zeros(int(256 * fs))
     x[len(x) // 2] = 1
     return x
-
-
-def gain_db(answer, fs):
-    """Frequencies and gain (dB) of a filter, from its impulse response (a filtered click).
-
-    How: a click holds every frequency equally, so the Fourier transform of the filtered click is
-    the filter's gain at each frequency.
-    """
-    f = np.fft.rfftfreq(len(answer), 1 / fs)
-    return f, 20 * np.log10(np.abs(np.fft.rfft(answer)) + 1e-12)
-
-
-def ecg_levels(raw, fs):
-    """The ECG filtering steps, each adding one filter to the step before.
-
-    Returns [name, signal, impulse response] for: raw, + 3 Hz high-pass, + each notch in NOTCH_HZ.
-    The raw step has no impulse response (None).
-    """
-    c = click(fs)
-    levels = [["raw ECG (as recorded)", raw, None]]
-    x = ecg_highpass(raw, fs)
-    levels.append(["+ " + str(ECG_HP_HZ) + " Hz high-pass", x, ecg_highpass(c, fs)])
-    for f0 in notch_frequencies(fs):
-        x = notch(x, fs, f0)
-        levels.append(["+ " + str(f0) + " Hz notch", x, notch(c, fs, f0)])
-    return levels

@@ -1,7 +1,9 @@
-"""Each mains notch tried on its own: the mains and the ECG it removes.
+"""Each mains notch tried on its own: the mains and the ECG it removes, in FILE (figure) and as the median
+of the isoflurane recordings with a usable ECG (thesis Table 5.1).
 
 The ECG removed is measured on the ECG with the mains fitted out (filters.mains_fitted_out),
-which itself costs about 1-2 % of the QRS.
+which itself costs about 1-2 % of the QRS. The two recordings with the heating pad on mains power
+(22 Oct 15:49:50 and 15:51:23) are left out of the median: no notch recovers their ECG.
 """
 import os
 import sys
@@ -12,7 +14,7 @@ from scipy.signal import welch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
 from mpcb import analysis, filters  # noqa: E402
-from mpcb.recording import Recording, output  # noqa: E402
+from mpcb.recording import Recording, all_files, output  # noqa: E402
 
 rec = Recording()
 fs = rec.fs_ecg
@@ -101,4 +103,30 @@ beat_used = analysis.averaged(used, r, half)
 print("the notches used together", filters.notch_frequencies(fs), "Hz: QRS", round(100 * (qrs(beat_used) / qrs(beat_before) - 1), 1), "%")
 
 plt.savefig(output("notch_differences.png"), dpi=150)
-plt.show()
+
+HEATING_PAD = ("mice_anest_20261022_154950.csv", "mice_anest_20261022_155123.csv")
+table = {f0: [] for f0 in tried}
+for path in all_files():
+    if os.path.basename(path).endswith(HEATING_PAD):
+        continue
+    rec = Recording(path)
+    rec_fs = rec.fs_ecg
+    rec_recorded = filters.ecg_highpass(rec.ecg, rec_fs)
+    rec_clean = filters.ecg_highpass(filters.mains_fitted_out(rec.ecg, rec_fs), rec_fs)
+    rec_r = analysis.r_waves(rec.ecg, rec_fs)
+    if len(rec_r) < 10:
+        continue
+    before = qrs(analysis.averaged(rec_clean, rec_r, half))
+    for f0 in filters.notch_frequencies(rec_fs, filters.MAINS_HZ):
+        if f0 not in table:
+            continue
+        after = filters.notch(rec_clean, rec_fs, f0)
+        removed = rec_clean - after
+        mains = rec_recorded - filters.notch(rec_recorded, rec_fs, f0) - removed
+        table[f0].append((np.std(mains), np.std(removed), 100 * (qrs(analysis.averaged(after, rec_r, half)) / before - 1)))
+print("Median of the %d recordings with a usable ECG:" % len(table[50]))
+for f0 in tried:
+    if not table[f0]:
+        continue
+    m = np.median(np.array(table[f0]), axis=0)
+    print("  %g Hz notch: %.1f µV RMS of mains, %.1f µV RMS of ECG removed; QRS %+.1f %%" % (f0, *m))

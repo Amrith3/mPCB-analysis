@@ -1,14 +1,7 @@
-"""Statistics: our values per dose as mean ± SD over runs, median (IQR) for the tables, and t-tests
-against published values.
-
-A paper usually gives only a mean, a spread and the number of animals, so the t-test is worked out
-from those summary numbers. It is the two-sided Student's t-test with a pooled variance, the same
-as the MedCalc comparison-of-means calculator (https://www.medcalc.org/calc/comparison_of_means.php).
-"""
-import math
+"""Statistics: our values per dose as mean ± SD over runs and median (IQR) for the tables. With two mice
+the values are compared with published ones descriptively, without a significance test."""
 
 import numpy as np
-from scipy.stats import ttest_ind_from_stats
 
 from .sessions import Session
 
@@ -25,8 +18,7 @@ def mean_sd(values):
 
 def per_mouse(values):
     """One value per mouse from one value per run (in the order of RUNS): the runs of a mouse are averaged,
-    so each mouse counts once (n = 2), as the animals do in the published studies. nan where a mouse has
-    no value."""
+    so each mouse counts once (n = 2). nan where a mouse has no value."""
     x = np.asarray(values, float)
     return [float(np.nanmean(x[i])) if np.isfinite(x[i]).any() else float("nan") for i in MICE]
 
@@ -40,17 +32,6 @@ def median_iqr(values, fmt, least=1):
         return "-"
     q1, m, q3 = np.percentile(x, [25, 50, 75])
     return (fmt + " (" + fmt + "–" + fmt + ")") % (m, q1, q3)
-
-
-def sd_from_sem(sem, n):
-    """The standard deviation from a standard error of the mean: SD = SEM x sqrt(n)."""
-    return sem * math.sqrt(n)
-
-
-def t_test(mean1, sd1, n1, mean2, sd2, n2):
-    """Two-sided Student's t-test of two means from their mean, SD and n. Returns (t, p)."""
-    t, p = ttest_ind_from_stats(mean1, sd1, n1, mean2, sd2, n2, equal_var=True)
-    return float(t), float(p)
 
 
 def per_dose(key, runs=RUNS, doses=(1, 2, 4)):

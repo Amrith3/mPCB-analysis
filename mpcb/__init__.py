@@ -5,10 +5,10 @@ Modules:
     filters     the filters applied to the ECG and the PPG (preprocessing)
     analysis    R waves, heart rate, breathing, averaged beats, SNR and heart-rate variability
     sessions    Session: all recordings of one isoflurane session and the dose from the notes
-    stats       mean ± SD over runs and t-tests against published values
+    stats       mean ± SD over runs and median (IQR) per dose
     plotting    figure style and shared figure panels
 
-Start with walkthrough.ipynb in the main folder.
+Each thesis figure has its own script in thesis/; the README lists them.
 """
 from .recording import DATA, FILE, Recording, load
 from .sessions import SESSIONS, Session

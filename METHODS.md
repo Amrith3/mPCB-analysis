@@ -101,20 +101,11 @@ Not checked:
 | What | Why |
 |---|---|
 | breathing rate against a count | no independent count, apart from a few breath counts in the notes |
-| skin temperature against a thermometer | no reference probe was used; the sensor reads 25-32 °C |
+| skin temperature against a thermometer | no reference probe was used; the readings are stable to about 0.01 °C from one to the next (`thesis/temperature_stability.py`) |
 | SpO2 | not worked out: no calibration for this sensor |
 | differences between animals | 2 mice in 3 runs (the 30 g mouse on 22 and 26 Oct), so every result is within one animal |
 
 ## Figures
-
-Each row of `outputs/ecg_filter_steps.png` and `outputs/ppg_vitals.png` is one stage of the processing:
-
-| Column | Shows |
-|---|---|
-| 1 | a few seconds of the signal |
-| 2 | first row: the FFT of the signal (amplitude), mains marked red; other rows: the filter's gain in dB (0 passes, -6 half, -20 a tenth), the spectrum of a filtered click |
-| 3 | the power spectrum in dB; first row: of the signal; other rows: before (grey) and after the filter, after = before + gain |
-| 4 | PPG only: the pulse averaged on the R waves, or the breath on its peaks |
 
 The panels of `outputs/hr_agreement.png`:
 
@@ -132,7 +123,7 @@ the breath falls in the heart band.
 
 | Used | When |
 |---|---|
-| the recording | it has a settings line (first line, starting with `#`) |
+| the recording | it has a settings line (first line, starting with `#`); the six bench recordings on human skin are the exception: three are older than the settings line and are read by `scripts/bench_recordings.py` |
 | the PPG | the settings line gives its range (`adc_range`), IR at least 150 nA (on the skin), not clipped for most of the recording |
 | SpO2 | never: its constants A and B have no calibration for this sensor |
 

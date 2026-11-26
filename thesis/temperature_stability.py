@@ -7,7 +7,7 @@ when its CRC is right, so the stored series is resampled to one value per 100 ms
   drift  slope of a straight line through the whole recording (°C/min)
   stuck  longest run of identical 100 ms values (s); a frozen sensor would show a long run
 
-    py -3.13 thesis/temperature_stability.py HUMAN_DATA_FOLDER      prints one line per recording and the ranges
+    py -3.13 thesis/temperature_stability.py      prints one line per recording and the ranges
 """
 import contextlib
 import glob
@@ -19,9 +19,9 @@ import numpy as np
 from scipy.ndimage import median_filter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "early"))
-from early_recordings import load  # noqa: E402
-from mpcb.recording import Recording  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+from bench_recordings import FOLDER, load  # noqa: E402
+from mpcb.recording import Recording, unzip  # noqa: E402
 from mpcb.sessions import SESSIONS, files  # noqa: E402
 
 STEP = 0.1     # s, the firmware's reading interval
@@ -57,7 +57,8 @@ for name in SESSIONS:
         mouse.append(row)
         print("%-34s %5.1f min  mean %5.2f  noise %.3f  step %.3f  drift %+.3f  stuck %.1f s" % row)
 human = []
-for f in sorted(glob.glob(os.path.join(sys.argv[1], "h_*.csv"))):
+unzip("human_bench")
+for f in sorted(glob.glob(os.path.join(FOLDER, "h_*.csv"))):
     rec = load(f)
     t = rec["tp"][:len(rec["temp"])]
     row = (os.path.basename(f),) + stats(t, rec["temp"])
