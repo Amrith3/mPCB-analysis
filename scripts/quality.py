@@ -8,6 +8,7 @@
 - PPG: used, or why not (Recording)
 - SNR of the ECG (high-pass and notches) and of the PPG heart band, and the heart-rate variability
   (SDNN, RMSSD): median (IQR) of the 30 s pieces with a clear beat (Recording.beat_quality)
+- PPG spectral SNR: the same pieces, from the PPG's spectrum alone (analysis.spectral_snr_db)
 """
 import contextlib
 import io
@@ -20,7 +21,7 @@ import pandas as pd
 from scipy.signal import welch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
-from mpcb import filters  # noqa: E402
+from mpcb import analysis, filters  # noqa: E402
 from mpcb.recording import DATA, Recording, all_files, output  # noqa: E402
 from mpcb.stats import median_iqr  # noqa: E402
 
@@ -29,6 +30,13 @@ for f in all_files():
     with contextlib.redirect_stdout(io.StringIO()):
         rec = Recording(f)
         pieces, snr_ecg, snr_ppg, sdnn, rmssd = rec.beat_quality()
+    spectral = []
+    if rec.has_ppg:
+        ppg = rec.ppg_filtered()
+        for first, end, clear in pieces:
+            inside = (rec.t_ppg >= rec.t_ecg[first]) & (rec.t_ppg < rec.t_ecg[end - 1])
+            if clear and np.sum(inside) >= 20 * rec.fs_ppg:
+                spectral.append(analysis.spectral_snr_db(ppg[inside], rec.fs_ppg))
     fs = rec.fs_ecg
     ecg = filters.ecg_highpass(rec.ecg, fs)
     fr, p = welch(ecg, fs=fs, nperseg=min(len(ecg), int(8 * fs)))
@@ -49,6 +57,7 @@ for f in all_files():
         "ECG clipped (%)": "%.2f" % rec.clipped(),
         "ECG SNR (dB)": median_iqr(snr_ecg, "%.1f"),
         "PPG SNR (dB)": median_iqr(snr_ppg, "%.1f"),
+        "PPG spectral SNR (dB)": median_iqr(spectral, "%.1f"),
         "SDNN (ms)": median_iqr(sdnn, "%.2f"),
         "RMSSD (ms)": median_iqr(rmssd, "%.2f"),
         "PPG": "used (IR %.0f nA)" % np.mean(rec.ir_nA) if rec.has_ppg else rec.ppg_problem,

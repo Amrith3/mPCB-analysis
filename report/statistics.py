@@ -1,11 +1,12 @@
 """The t-tests of the results report: our values per dose against published values (outputs/report/t_tests.csv).
 
-Ours: mean ± SD over the three runs that went through 1, 2 and 4 % (Mouse 1 on 22 and 26 Oct,
-Mouse 2 on 22 Oct), each run's value the mean of its last 2 min at that dose (heart rate,
-breathing) or the interval of its averaged beat (outputs/isoflurane/ecg.csv; run isoflurane/table.py first).
+Ours: mean ± SD over the two mice (n = 2), from the three runs that went through 1, 2 and 4 % (Mouse 1
+on 22 and 26 Oct, Mouse 2 on 22 Oct); Mouse 1's two runs are averaged first (mpcb.stats.per_mouse).
+Each run's value is the mean of its last 2 min at that dose (heart rate, breathing) or the interval of
+its averaged beat (outputs/isoflurane/ecg.csv; run isoflurane/table.py first).
 Published: mean ± SD and n as given in the paper (SD = SEM x sqrt(n) where the paper gives the SEM).
-Test: two-sided Student's t-test from these summary numbers (mpcb.stats.t_test). With three runs from
-two mice the tests are only a first indication.
+Test: two-sided Student's t-test from these summary numbers (mpcb.stats.t_test). With two mice the
+tests are only a first indication.
 """
 import contextlib
 import csv
@@ -39,7 +40,8 @@ UNITS = {"hr": "beats/min", "breathing": "breaths/min", "P": "ms", "PQ": "ms", "
 
 
 def intervals():
-    """{(interval, dose): [value of each run]} from outputs/isoflurane/ecg.csv, first stretch at each dose."""
+    """{(interval, dose): [value of each run, nan where not measured]} from outputs/isoflurane/ecg.csv, first
+    stretch at each dose, in the order of the runs in the file (the order of stats.RUNS)."""
     path = output("isoflurane", "ecg.csv")
     if not os.path.exists(path):
         raise SystemExit("Run isoflurane/table.py first: it writes outputs/isoflurane/ecg.csv.")
@@ -50,8 +52,8 @@ def intervals():
         if row["Isoflurane (%)"] not in ("1", "2", "4"):
             continue
         for key, column in [("P", "P duration (ms)"), ("PQ", "PQ (ms)"), ("QRS", "QRS (ms)")]:
-            if row[column] not in ("-", ""):
-                out.setdefault((key, int(row["Isoflurane (%)"])), []).append(float(row[column]))
+            value = float(row[column]) if row[column] not in ("-", "") else float("nan")
+            out.setdefault((key, int(row["Isoflurane (%)"])), []).append(value)
     return out
 
 
@@ -61,9 +63,10 @@ with contextlib.redirect_stdout(io.StringIO()):
         for dose, values in stats.per_dose(key).items():
             ours[(key, dose)] = values
 
+assert stats.per_mouse([1, 3, 10]) == [2, 10] and all(len(v) == len(stats.RUNS) for v in ours.values())
 rows = []
 for key, dose, study, condition, mean, sd, n in PUBLISHED:
-    m, s, k = stats.mean_sd(ours[(key, dose)])
+    m, s, k = stats.mean_sd(stats.per_mouse(ours[(key, dose)]))
     t, p = stats.t_test(m, s, k, mean, sd, n)
     rows.append({"Value": "%s [%s]" % ("Heart rate" if key == "hr" else "Breathing" if key == "breathing" else key, UNITS[key]),
                  "Dose (%)": dose, "Ours (mean ± SD)": "%.1f ± %.1f" % (m, s), "Ours n": k,

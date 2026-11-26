@@ -48,6 +48,7 @@ where no notch reaches.
 | HRV | SDNN and RMSSD of the normal R-R in 30 s; normal = within 5 robust SDs of the median, at least 2 samples and at most 20 % from it |
 | HRV floor | what a perfectly regular heart reads with the recording's noise: RMSSD 0.11-0.39 ms, SDNN 0.07-0.22 ms here; a value near it is mostly noise |
 | SNR | beats lined up on their own R times (between samples); their average is the signal, what each beat differs from it the noise; 10 x log10 of the power ratio |
+| PPG spectral SNR | without the ECG: the power at the strongest heart-band frequency and its 2nd and 3rd harmonics against the median noise floor from 4 to 25 Hz (Serri Mazandarani, 2025, Eq. 25) |
 | PPG heart rate | the strongest Welch peak in the heart band; breathing harmonics can take its place |
 | Breathing rate | the shortest autocorrelation peak at least 0.8 x the best, clear if the best is at least 0.5; a breath with two humps counts once |
 | Perfusion index | peak to peak of the pulse averaged on the R waves, in % of the light level |
@@ -80,11 +81,15 @@ The heart rate stays right in all three (the R-R rules drop the extra beats). Th
 rate is within 5 % of the ECG's in 117 of 118 pieces with a PPG SNR above -5 dB, and in 51 of 88
 below.
 
+The PPG spectral SNR (`scripts/quality.py`) reads 15-24 dB for Mouse 1 on 22 Oct, where its peak is
+the heartbeat in 52 of 56 pieces. On 26 Oct its peak is not the heartbeat in 28 of 58 pieces, so
+there only the SNR on the R waves describes the pulse.
+
 ## Checks
 
 | What is checked | How | Result |
 |---|---|---|
-| each method on a signal with a known answer | `scripts/checks.py`: made-up signals for the SNR, R waves, R times, HRV and its floor, mains fit, breathing rate, wave boundaries and dose notes | SNR within 0.1 dB at 3, -7 and -17 dB, also for sharp beats between samples; R times within 0.1 ms, also with 40 % of the marks on the J wave; wave boundaries within 0.3 ms; ends with "all checks passed" |
+| each method on a signal with a known answer | `scripts/checks.py`: made-up signals for the SNR, R waves, R times, HRV and its floor, mains fit, breathing rate, wave boundaries and dose notes | SNR within 0.1 dB at 3, -7 and -17 dB, also for sharp beats between samples; spectral PPG SNR within 0.4 dB at 5 and -5.5 dB; R times within 0.1 ms, also with 40 % of the marks on the J wave; wave boundaries within 0.3 ms; ends with "all checks passed" |
 | R waves in real noise | `scripts/checks.py`: the noise of 22 Oct 14:54:30 as recorded, x2 and x3 | 99.9, 97 and 95 % of the beats found; heart rate right in all three |
 | ECG heart rate against a second sensor | `scripts/hr_agreement.py`: the PPG heart rate of each 30 s piece | within 5 % in 82 % of the pieces, and in 117 of 118 with a PPG SNR above -5 dB |
 | ECG heart rate against the ECG chip's own R-R detector | the `rtor_ms` column of the recordings, every 10 s | within 5 % in 96-98 % of the windows on 20 Oct and for the 25 g mouse; on the other days the chip misses beats (12-53 in 10 s where there are about 90), and where the PPG shows the heartbeat it agrees with this heart rate (88 of 91 windows; the other 3 are at 1 % on 26 Oct, where the PPG does not show the heartbeat) |

@@ -11,6 +11,10 @@ The ECG chip filters before anything is stored: a 0.5 Hz high-pass and a 153.6 H
 import numpy as np
 from scipy.signal import butter, filtfilt, iirnotch, sosfiltfilt
 
+ECG_DELAY_MS = 31.6                   # the ECG chip outputs each sample this late (512/s, 153.6 Hz filter;
+                                      # MAX30003 datasheet Table 4): the real R wave is this much earlier
+                                      # than its time stamp. Add it to any time measured from R to the PPG.
+
 ECG_HP_HZ = 3                         # ECG high-pass cut-off
 MAINS_HZ = [50, 100, 150, 200, 250]   # mains and its harmonics below 256 Hz
 NOTCH_HZ = [50, 150]                  # the mains notches used (see scripts/notch_differences.py)

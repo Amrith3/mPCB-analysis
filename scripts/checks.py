@@ -28,6 +28,15 @@ for size, known in [(2, 3.01), (0.6, -7.45), (0.2, -16.99)]:
     print("SNR: known %.2f dB, found %.2f dB" % (known, found))
     assert abs(found - known) < 0.2
 
+# spectral PPG SNR: a 6 Hz pulse with 2nd and 3rd harmonics of known power plus white noise of power 1 at
+# 200 per second, so the noise from 4 to 25 Hz has power 21 / 100
+tp = np.arange(30 * 200) / 200
+for size, known in [(1, 4.95), (0.3, -5.51)]:
+    pulse = size * (np.sin(2 * np.pi * 6 * tp) + 0.5 * np.sin(2 * np.pi * 12 * tp) + 0.25 * np.sin(2 * np.pi * 18 * tp))
+    found = np.median([analysis.spectral_snr_db(pulse + rng.normal(0, 1, len(tp)), 200) for _ in range(50)])
+    print("spectral PPG SNR: known %.2f dB, found %.2f dB" % (known, found))
+    assert abs(found - known) < 0.5
+
 # SNR of sharp beats (R 3 ms wide) at times between samples: each beat has to be read at its own time
 t = np.arange(120 * fs) / fs
 true = 0.2 + np.cumsum(0.150 + rng.normal(0, 0.0005, 790))

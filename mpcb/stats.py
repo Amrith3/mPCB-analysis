@@ -13,6 +13,7 @@ from scipy.stats import ttest_ind_from_stats
 from .sessions import Session
 
 RUNS = ["22 Oct, 30 g", "26 Oct, 30 g", "22 Oct, 25 g"]   # the runs that went through 1, 2 and 4 %
+MICE = [[0, 1], [2]]   # the runs of each mouse, as places in RUNS: Mouse 1 (30 g) twice, Mouse 2 (25 g) once
 
 
 def mean_sd(values):
@@ -20,6 +21,14 @@ def mean_sd(values):
     x = np.asarray(values, float)
     x = x[~np.isnan(x)]
     return float(np.mean(x)), float(np.std(x, ddof=1)) if len(x) > 1 else float("nan"), len(x)
+
+
+def per_mouse(values):
+    """One value per mouse from one value per run (in the order of RUNS): the runs of a mouse are averaged,
+    so each mouse counts once (n = 2), as the animals do in the published studies. nan where a mouse has
+    no value."""
+    x = np.asarray(values, float)
+    return [float(np.nanmean(x[i])) if np.isfinite(x[i]).any() else float("nan") for i in MICE]
 
 
 def median_iqr(values, fmt, least=1):

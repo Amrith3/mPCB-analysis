@@ -285,6 +285,30 @@ def snr_db(t, x, times, period):
     return 10 * np.log10(signal / noise) if signal > 0 else np.nan
 
 
+def spectral_snr_db(x, fs):
+    """Signal-to-noise ratio (dB) of a piece of PPG from its spectrum alone, without the ECG.
+
+    How (Serri Mazandarani, 2025, Eq. 25): Welch power spectrum of 10 s pieces (0.1 Hz apart). The
+    heart rate f is the strongest frequency within HEART_HZ. The signal is the power within 0.25 Hz
+    of f, 2f and 3f above the noise floor; the noise floor is the median power from 4 to 25 Hz away
+    from those peaks, taken over that whole band. 25 Hz is the top of a PPG sampled at 50 per
+    second, so every recording has the same noise band. A breathing harmonic that is stronger than
+    the heartbeat takes the place of f, as in ppg_heart_rate.
+    """
+    f, p = welch(x, fs=fs, nperseg=int(10 * fs))
+    df = f[1] - f[0]
+    heart = (f >= HEART_HZ[0]) & (f <= HEART_HZ[1])
+    f0 = f[heart][np.argmax(p[heart])]
+    near = np.zeros(len(f), bool)
+    for k in (1, 2, 3):
+        near |= np.abs(f - k * f0) <= 0.25
+    band = (f >= HEART_HZ[0]) & (f <= 25)
+    floor = np.median(p[band & ~near])
+    signal = np.sum(np.clip(p[near] - floor, 0, None)) * df
+    noise = floor * np.sum(band) * df
+    return 10 * np.log10(signal / noise) if signal > 0 else np.nan
+
+
 def beat_model(ecg, t, fs, r_t):
     """The averaged beat of an ECG, to make up ECGs with a known rhythm and the ECG's own noise.
 

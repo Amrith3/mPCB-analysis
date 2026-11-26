@@ -5,6 +5,8 @@ The averaged beat and pulse come from sessions.dose_averages; the R wave and the
 from sessions.ecg_points, the same ones table.py measures. Only R is marked: a mouse QRS starts
 with R (no Q wave), and the dip before R is the ECG chip's filter ringing.
 Breathing: the PPG breathing band, 20 s around the last clear breathing value at that dose.
+The pulse is drawn upside down (blood absorbs light, so blood is up) against the time from the real
+R wave (the ECG chip's filters.ECG_DELAY_MS added); the dot marks its peak, the most blood.
 """
 import os
 import sys
@@ -13,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
-from mpcb import plotting, sessions  # noqa: E402
+from mpcb import filters, plotting, sessions  # noqa: E402
 
 SESSION = "26 Oct, 30 g"
 BREATH_S = 20
@@ -43,13 +45,14 @@ for col, c in enumerate(d["doses"]):
     ax.set_xlabel("Time from R (ms)")
 
     ax = axes[1, col]
-    pulse = c["pulse"] - np.median(c["pulse"])
-    ax.plot(d["t_ppg"], pulse, color=plotting.BLUE)
-    after = d["t_ppg"] >= 0
-    x, y = d["t_ppg"][after][np.argmax(pulse[after])], np.max(pulse[after])
+    pulse = -(c["pulse"] - np.median(c["pulse"]))            # blood up
+    real = d["t_ppg"] + filters.ECG_DELAY_MS                  # ms from the real R wave
+    ax.plot(real, pulse, color=plotting.BLUE)
+    after = (real >= 0) & (real < c["rr_ms"])
+    x, y = real[after][np.argmax(pulse[after])], np.max(pulse[after])
     ax.plot(x, y, "o", color=plotting.INK, markersize=2.5)
     ax.annotate("%.0f ms" % x, (x, y), xytext=(4, 2), textcoords="offset points", fontsize=6.5, color=plotting.INK_2)
-    ax.set_xlabel("Time from R (ms)")
+    ax.set_xlabel("Time from real R (ms)")
 
     ax = axes[2, col]
     idx = c["last"]
@@ -78,7 +81,7 @@ axes[0, 0].margins(y=0.12)
 axes[2, 0].margins(y=0.2)
 axes[3, 0].margins(y=0.25)
 axes[0, 0].set_ylabel("ECG (µV)")
-axes[1, 0].set_ylabel("PPG pulse\n(% of light level)")
+axes[1, 0].set_ylabel("PPG pulse, blood up\n(% of light level)")
 axes[2, 0].set_ylabel("Breathing\n(% of light level)")
 axes[3, 0].set_ylabel("Skin temperature\n(°C)")
 for row, text in enumerate("ABCD"):
