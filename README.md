@@ -54,6 +54,7 @@ py -3.13 scripts/checks.py
 | Table 5.1 | `scripts/notch_differences.py` | `notch_differences.png`: the mains and the ECG each notch removes | `FILE`; the table: the 19 recordings with a usable ECG |
 | Table 5.2 | `scripts/checks.py` | the tests on made-up signals (printed) | made-up signals, `FILE` for real noise |
 | Tables 5.3, 6.1 | `isoflurane/table.py` | `isoflurane/*.csv`: the values at each dose; prints the heart rate per dose of the two mice | the 3 dose runs |
+| Table 5.4 | `scripts/pulse_arrival.py` | `pulse_arrival.csv`: pulse arrival time and PQ in every 30 s window; prints the table per dose | the 3 dose runs |
 | Sections 5.1, 5.5 | `scripts/quality.py` | `quality.csv`: lost and clipped samples, signal quality of every recording | all 21 |
 | Section 5.3 | `scripts/filter_effect.py` | `filter_effect.csv`: the J wave and what each software filter does to the QRS | the recordings since 24 Sep |
 | Section 5.4 | `scripts/bench_recordings.py` | `bench_recordings.json`: the six bench recordings on human skin | bench |
