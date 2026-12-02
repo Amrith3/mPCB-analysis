@@ -19,12 +19,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import ConnectionPatch, Rectangle
 from scipy.interpolate import CubicSpline
+from scipy.optimize import curve_fit
 from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
 from mpcb import analysis, filters, sessions  # noqa: E402
 from mpcb.recording import Recording, output  # noqa: E402
-from pq_every_beat import SESSION, measure  # noqa: E402
+from pq_every_beat import SESSION, exponential, measure  # noqa: E402
 
 INK, INK_2, GREY, LIGHT = "#1d1d1b", "#5f5e5a", "#a3a097", "#e7e5de"
 DOTS, BLUE, ORANGE, GREEN = "#7f7d76", "#2a6fbb", "#de6b35", "#2f8f63"
@@ -340,3 +341,41 @@ draw(FIVE_PQ, top_dots(mm["pq"], pq_keep), "PQ interval (ms)", (20, 95), "",
 draw(FIVE, top_dots(ratio, keep_ratio, dots=False, line_legend=True), "(R − S)/(J − S)\nR height / J height",
      (0.7, 1.35), "", output("thesis", "r_vs_j.png"), "rsj", thesis=True,
      ref=(1.0, "above 1: R taller than J", "below 1: J taller than R", 13.6, 3.4))
+
+
+# ---------------------------------------------------------------- the numbers quoted in the text (minutes on the run clock)
+def fitted_tau(t, y, lo, hi):
+    """Time constant (min) and its standard error of an exponential through the single beats from lo to hi."""
+    s = (t >= lo) & (t < hi)
+    x, v_ = t[s] - lo, y[s]
+    p, c = curve_fit(exponential, x, v_, p0=(v_[-1], v_[0] - v_[-1], 3), maxfev=20000)
+    return p[2], np.sqrt(c[2, 2])
+
+
+at = {level: when / 60 for level, when in change.items()}
+end = END / 60
+t_pq, pq = mm["t"][pq_keep], mm["pq"][pq_keep]
+line_pq = median_line(t_pq, pq)
+top_i = np.nanargmax(line_pq)
+known = np.isfinite(line_pq)
+off_line = np.abs(pq - np.interp(t_pq, grid[known], line_pq[known])) > 10
+print("PQ: %.1f ms in the last 2 min at 2 %%; median line peaks at %.1f ms at %.2f min (0 %% from %.2f min); "
+      "%.1f ms in the last 2 min; %.1f %% of the kept beats more than 10 ms from the line" % (
+          np.median(pq[(t_pq >= at[4] - 2) & (t_pq < at[4])]), line_pq[top_i], grid[top_i], at[0],
+          np.median(pq[t_pq > end - 2]), 100 * off_line.mean()))
+print("PQ time constants: rise at 4 %% %.1f ± %.1f min, fall at 0 %% %.1f ± %.1f min" % (
+    *fitted_tau(t_pq, pq, at[4], at[0]), *fitted_tau(t_pq, pq, at[0], end)))
+t_r, r_ = mm["t"][keep_ratio], ratio[keep_ratio]
+line_r = median_line(t_r, r_)
+low_i = np.nanargmin(line_r)
+below = grid[np.isfinite(line_r) & (line_r < 1)]
+rs = (mm["r_amp"] - mm["s_amp"])[keep_ratio] / 1000
+js = (mm["j_amp"] - mm["s_amp"])[keep_ratio] / 1000
+print("(R - S)/(J - S): %.2f in the first 2 min, below 1 from %.2f min (4 %% from %.2f min), lowest %.2f at %.1f min, "
+      "%.2f in the last 2 min" % (np.median(r_[t_r < 2]), below[0], at[4], line_r[low_i], grid[low_i],
+                                  np.median(r_[t_r > end - 2])))
+print("R - S %.2f mV in the first 2 min, %.2f mV at 13-15 min; J - S median line %.2f to %.2f mV; "
+      "J / R from the baseline up to %.2f" % (np.median(rs[t_r < 2]), np.median(rs[(t_r > 13) & (t_r < 15)]),
+                                             np.nanmin(median_line(t_r, js)), np.nanmax(median_line(t_r, js)),
+                                             np.nanmax(median_line(t_r, (mm["j_amp"] / mm["r_amp"])[keep_ratio]))))
+

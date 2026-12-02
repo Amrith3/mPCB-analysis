@@ -43,7 +43,7 @@ py -3.13 scripts/checks.py
 | Figure 5.6 | `thesis/fig_ppg_heart_breath.py` | `ppg_heart_breath.png`: PPG heartbeats, breathing, spectrum and pulse on the R waves | `FILE` |
 | Figure 5.7 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose | 26 Oct |
 | Figure 5.8 | `thesis/fig_skin_temperature.py` | `skin_temperature.png`: the dose and the skin temperature over a run | 26 Oct |
-| Figures 5.9, 5.10 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`) | 26 Oct |
+| Figures 5.9, 5.10 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`); prints the PQ, time constants and R/J values of Section 5.6 | 26 Oct |
 | Figure 5.11 | `thesis/fig_breathing_heart_rate.py` | `breathing_heart_rate.png`: breathing and heart rate as the dose changes | 26 Oct, the 3 dose runs |
 | Figure 6.1 | `thesis/fig_random_trigger.py` | `random_trigger.png`: ECG averaged on the R waves against averages on random times | `FILE` |
 
@@ -61,6 +61,7 @@ py -3.13 scripts/checks.py
 | Section 5.5 | `scripts/hr_agreement.py` | `hr_agreement.png`: PPG against ECG heart rate (Bland-Altman) | 14: usable PPG and a clear ECG |
 | Section 5.5 | `scripts/red_ir_ratio.py` | `red_ir_ratio.csv`: perfusion index and red-to-infrared ratio | usable PPG and a clear ECG |
 | Section 5.6 | `thesis/temperature_stability.py` | scatter, drift and longest unchanged run of the skin temperature (printed) | all 21 and the bench |
+| Section 5.6 | `scripts/r_and_breathing.py` | R height against the breathing rate, Spearman correlation per run (printed) | the 4 runs with a usable PPG that reached 4 % |
 
 `FILE`, at the top of `mpcb/recording.py`, is the reference recording: 22 Oct, 14:54:30 (Mouse 1, 30 g,
 run 1). Any recording can be read with `Recording("data/.../file.csv")`.
