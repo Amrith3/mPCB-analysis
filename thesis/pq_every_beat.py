@@ -40,7 +40,7 @@ def measure(session=SESSION):
             r = analysis.r_waves(rec.ecg, rec.fs_ecg)                    # R marks, as for the heart rate
         fs = rec.fs_ecg
         offset = (sessions.started(f) - first).total_seconds()
-        ecg = filters.ecg_highpass(filters.mains_fitted_out(rec.ecg, fs), fs)   # cleaned as for Table 2
+        ecg = filters.ecg_highpass(filters.mains_fitted_out(rec.ecg, fs), fs)   # cleaned as in isoflurane/table.py
         fast = sosfiltfilt(butter(4, 60, btype="high", fs=fs, output="sos"), ecg)  # noise above 60 Hz (not P wave)
         rt = analysis.r_times(rec.ecg, rec.t_ecg, fs, r)                 # exact R time of each beat, between samples
         for j in range(1, len(r) - 1):
@@ -53,7 +53,7 @@ def measure(session=SESSION):
                 continue
             t_ms = 1000 * (rec.t_ecg[k0:k1] - rt[j])                      # time from this beat's R
             try:
-                p = sessions.ecg_points(t_ms, ecg[k0:k1])                # the Table 2 rule on this one beat
+                p = sessions.ecg_points(t_ms, ecg[k0:k1])                # the slope rule of ecg_points on this one beat
             except ValueError:
                 continue
             rows.append((offset + rt[j], rr, rr_next, p["QRS on"] - p["P on"], p["P"][1], p["P"][0], p["P on"],

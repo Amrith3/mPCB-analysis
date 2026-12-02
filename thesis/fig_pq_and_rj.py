@@ -46,7 +46,7 @@ FOUR = [("A", change[1], change[1] + 30), ("B", change[4] - 30, change[4]),
         ("C", change[0] - 15, change[0] + 15), ("D", END - 30, END)]
 FIVE = [("A", change[1], change[1] + 30)] + [(c, 60 * k - 15, 60 * k + 15) for c, k in zip("BCDEF", (5, 10, 15, 20, 25))]
 MINUTE = [("m0", change[1], change[1] + 30)] + [("m%d" % k, 60 * k - 15, 60 * k + 15) for k in range(1, 30)]
-# the 5-min PQ figure with C and D on the dose changes, as in Figure 6: C the last 30 s at 2 % (ending at the change
+# the 5-min PQ figure with C and D on the dose changes: C the last 30 s at 2 % (ending at the change
 # to 4 %), D the 30 s around the change from 4 % to 0 %
 FIVE_PQ = FIVE[:2] + [("C", change[4] - 30, change[4]), ("D", change[0] - 15, change[0] + 15)] + FIVE[4:]
 
@@ -73,7 +73,7 @@ for f in sessions.files(SESSION):
                 whens[i].append(when)
 t_ecg = 1000 * np.arange(a + m, b - m) / fs
 qrs = (t_ecg >= -20) & (t_ecg <= 30)
-template = np.median(pieces[0], axis=0)[m:-m][qrs]                  # first 30 s at 1 %, as in Figure 6
+template = np.median(pieces[0], axis=0)[m:-m][qrs]                  # first 30 s at 1 %
 tq = np.arange(t_ecg[0], t_ecg[-1], 1000 / 8192)
 
 

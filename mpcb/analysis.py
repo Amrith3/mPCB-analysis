@@ -21,7 +21,7 @@ def r_waves(ecg, fs, pieces_out=None):
     1. All mains frequencies are notched out and the ECG is band-passed to 20-90 Hz, where most of
        the sharp R wave lies.
     2. The ECG is cut into 30 s pieces, and the R waves of each piece are found by beats_in(),
-       because the heart rate can change by half within one recording.
+       because the heart rate can change by up to a third within one recording.
     3. Each mark is moved to the R peak itself: within 20 ms before to 5 ms after the mark, the
        earliest peak at least 0.6 x the tallest one. This keeps a J wave that is taller than R
        (common under isoflurane) from being taken for it.

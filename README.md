@@ -34,7 +34,7 @@ py -3.13 scripts/checks.py
 | Thesis | Script | Saved in `outputs/thesis/` | Recordings |
 |---|---|---|---|
 | Figure 4.1 | `thesis/fig_system_overview.py` | `system_overview.png`: the setup photo and 4 s of each signal stage | `FILE` |
-| Figure 4.10 | `thesis/fig_analysis_steps.py` | `analysis_steps.png`: flow chart of the offline analysis | none |
+| Figure 4.8 | `thesis/fig_analysis_steps.py` | `analysis_steps.png`: flow chart of the offline analysis | none |
 | Figure 5.1 | `thesis/fig_electrode_types.py` | `electrode_types.png`: gelled electrodes against copper plates | 22 and 26 Oct, 30 g |
 | Figure 5.2 | `thesis/fig_reference_recording.py` | `reference_recording.png`: ECG, averaged beat, intervals and heart rate | `FILE` |
 | Figure 5.3 | `thesis/fig_ecg_spectrum_filters.py` | `ecg_spectrum_filters.png`: the ECG spectrum after each filter | `FILE` |
@@ -56,7 +56,7 @@ py -3.13 scripts/checks.py
 | Tables 5.3, 6.1 | `isoflurane/table.py` | `isoflurane/*.csv`: the values at each dose; prints the heart rate per dose of the two mice | the 3 dose runs |
 | Table 5.4 | `scripts/pulse_arrival.py` | `pulse_arrival.csv`: pulse arrival time and PQ in every 30 s window; prints the table per dose | the 3 dose runs |
 | Sections 5.1, 5.5 | `scripts/quality.py` | `quality.csv`: lost and clipped samples, signal quality of every recording | all 21 |
-| Section 5.3 | `scripts/filter_effect.py` | `filter_effect.csv`: the J wave and what each software filter does to the QRS | the recordings since 24 Sep |
+| Section 5.3 | `scripts/filter_effect.py` | `filter_effect.csv`: the J wave and what each software filter does to the QRS | the 13 recordings of at least 60 s with a clear beat and an ECG SNR above 0 dB |
 | Section 5.4 | `scripts/bench_recordings.py` | `bench_recordings.json`: the six bench recordings on human skin | bench |
 | Section 5.5 | `scripts/hr_agreement.py` | `hr_agreement.png`: PPG against ECG heart rate (Bland-Altman) | 14: usable PPG and a clear ECG |
 | Section 5.5 | `scripts/red_ir_ratio.py` | `red_ir_ratio.csv`: perfusion index and red-to-infrared ratio | usable PPG and a clear ECG |

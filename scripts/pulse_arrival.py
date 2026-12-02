@@ -20,7 +20,7 @@ the windows that counted, without windows in which the dose changed. A window's 
 its R-R is within 1.5 ms of a whole number of mains cycles (as isoflurane/table.py), and PQ is "-"
 when no window is left. PAT is "-" when the median pulse
 is below WEAK_PCT of the light level: then the upstroke cannot be timed (Mouse 1, run 2 at 4 %,
-0.03 % at 50 samples per second, against 0.14 to 0.56 % in every other cell).
+0.03 % at 50 samples per second, against 0.14 to 0.79 % in every other cell).
 
     py -3.13 scripts/pulse_arrival.py      prints the windows that counted and the table;
                                             one row per window in outputs/pulse_arrival.csv

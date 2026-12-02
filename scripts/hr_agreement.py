@@ -80,6 +80,12 @@ for lo, hi in [(-40, -5), (-5, 0), (0, 5), (5, 10), (10, 40)]:
 
 twice_breathing = ~right & (np.abs(ppg_hr / (2 * breath_rate) - 1) <= 0.05)
 print("PPG wrong: %d pieces, %d of them at twice the breathing rate" % ((~right).sum(), twice_breathing.sum()))
+harmonic = np.round(ppg_hr / breath_rate)
+on_breath = ~right & (harmonic >= 1) & (np.abs(ppg_hr / (harmonic * breath_rate) - 1) <= 0.05)
+print("PPG wrong: %d read low; %d at a whole multiple of the breathing rate (%s times it); of the other %d, %d without "
+      "a breathing rate" % ((~right & (diff < 0)).sum(), on_breath.sum(), sorted({int(h) for h in harmonic[on_breath]}),
+                            (~right & ~on_breath).sum(), np.isnan(breath_rate[~right & ~on_breath]).sum()))
+print("PPG wrong, by recording:", {s: int(np.sum(~right[np.array(session) == s])) for s in dict.fromkeys(session)})
 
 plotting.figure_style()
 fig = plt.figure(figsize=(6.3, 5.6), layout="constrained")
@@ -128,4 +134,3 @@ plotting.letter(ax, "C")
 bottom.align_titles()
 
 plotting.save(fig, "hr_agreement")
-plt.show()

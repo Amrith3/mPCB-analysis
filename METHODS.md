@@ -1,7 +1,7 @@
 # Methods
 
 How each filter and measurement in `mpcb/` works, how the methods were checked, and the sources. How to
-run the code is in `README.md`; the isoflurane dose analysis is described in `isoflurane/README.md`.
+run the code is in `README.md`; the isoflurane dose analysis is described at the top of `isoflurane/table.py`.
 
 ## Filters
 
@@ -9,7 +9,7 @@ run the code is in `README.md`; the isoflurane dose analysis is described in `is
 |---|---|---|
 | ECG high-pass | 3 Hz, Butterworth 4 | removes drift and most of the breathing |
 | Mains notches | 50 and 150 Hz, Q 30 | the only mains lines worth removing (below) |
-| ECG low-pass | none of its own | the chip's 153.6 Hz is enough; a 150 Hz one would take up to 15 % of the QRS (median 7 %) |
+| ECG low-pass | none of its own | the chip's 153.6 Hz is enough; a 150 Hz one would take 2.4-13 % of the QRS (median 8 %, `scripts/filter_effect.py`) |
 | PPG low-pass | 32 Hz, Butterworth 4 | removes noise above the pulse |
 | PPG heart band | 4-11 Hz, Butterworth 2 | 240-660 per minute |
 | PPG breathing band | 0.15-3.5 Hz, Butterworth 2 | 9-210 per minute |
@@ -30,7 +30,7 @@ the mains is much larger. Median of the 19 recordings since 24 Sep without the h
 | 100 Hz | 12 µV RMS | 16 µV RMS | -4.9 % | no: removes more ECG than mains |
 | 150 Hz | 72 µV RMS | 18 µV RMS | -2.7 % | yes |
 | 200 Hz | 0.8 µV RMS | 0.8 µV RMS | -0.2 % | no: nothing to remove |
-| 250 Hz | none | | | no: the chip's low-pass removes it |
+| 250 Hz | 0.6 µV RMS | 0.6 µV RMS | -0.2 % | no: mostly removed by the chip's low-pass |
 
 With the heating pad on AC, mains above 256 Hz folds back to 12, 38, 62, 112, 162 and 212 Hz,
 where no notch reaches.
@@ -39,10 +39,10 @@ where no notch reaches.
 
 | Measure | How |
 |---|---|
-| R waves | in the 20-90 Hz band with all mains notched: peaks above 0.3 x the typical tall peak, at least 0.6 x the beat interval apart (skips the T wave); the beat interval from the band's autocorrelation, 80-300 ms; worked out per 30 s, as the rate changes by half within a recording |
+| R waves | in the 20-90 Hz band with all mains notched: peaks above 0.3 x the typical tall peak, at least 0.6 x the beat interval apart (skips the T wave); the beat interval from the band's autocorrelation, 80-300 ms; worked out per 30 s, as the rate changes by up to a third within a recording |
 | Clear beat | the beat interval repeats clearly (autocorrelation peak at least 0.5); 0 pieces means no heartbeat (open leads, mains, human recordings) and the rate printed is noise |
 | R peak | the earliest peak at least 0.6 x the tallest from 20 ms before to 5 ms after, on the high-passed ECG, so a J wave taller than R is not taken |
-| R times | each QRS matched to the averaged beat of its 30 s and read between samples, within 0.1 ms; a mark on J (40 % of beats at 4 % isoflurane) no longer moves it |
+| R times | each QRS matched to the averaged beat of its 30 s and read between samples, within 0.1 ms; a mark on J (32 % of the marks at 4 % isoflurane in Mouse 1, run 2, `scripts/text_numbers.py`) no longer moves it |
 | Heart rate | 60 / R-R |
 | Averaged beat | median of the beats lined up on R, -100 to +100 ms; QRS = highest minus lowest point from -15 to +25 ms |
 | HRV | SDNN and RMSSD of the normal R-R in 30 s; normal = within 5 robust SDs of the median, at least 2 samples and at most 20 % from it |
@@ -65,8 +65,7 @@ median (IQR) of each recording's 30 s pieces; per dose they are in `isoflurane/`
 
 ### SNR
 
-Lined up only to whole samples (1.95 ms), the SNR reads 1.5-6.6 dB too low. What the
-recordings reach and what is enough (`scripts/checks.py` with real noise made larger, `scripts/hr_agreement.py`):
+What the recordings reach and what is enough (`scripts/checks.py` with real noise made larger, `scripts/hr_agreement.py`):
 
 | ECG | SNR | Beats found | Extra beats |
 |---|---|---|---|
@@ -81,9 +80,9 @@ The heart rate stays right in all three (the R-R rules drop the extra beats). Th
 rate is within 5 % of the ECG's in 117 of 118 pieces with a PPG SNR above -5 dB, and in 51 of 88
 below.
 
-The PPG spectral SNR (`scripts/quality.py`) reads 15-24 dB for Mouse 1 on 22 Oct, where its peak is
-the heartbeat in 52 of 56 pieces. On 26 Oct its peak is not the heartbeat in 28 of 58 pieces, so
-there only the SNR on the R waves describes the pulse.
+The PPG spectral SNR (`scripts/quality.py`) reads 15-24 dB for Mouse 1 on 22 Oct, where the strongest
+heart-band frequency is the heartbeat in 55 of 56 pieces. On 26 Oct it is not the heartbeat in 18 of 58
+pieces (`scripts/hr_agreement.py`), so there only the SNR on the R waves describes the pulse.
 
 ## Checks
 
@@ -92,8 +91,8 @@ there only the SNR on the R waves describes the pulse.
 | each method on a signal with a known answer | `scripts/checks.py`: made-up signals for the SNR, R waves, R times, HRV and its floor, mains fit, breathing rate, wave boundaries and dose notes | SNR within 0.1 dB at 3, -7 and -17 dB, also for sharp beats between samples; spectral PPG SNR within 0.4 dB at 5 and -5.5 dB; R times within 0.1 ms, also with 40 % of the marks on the J wave; wave boundaries within 0.3 ms; ends with "all checks passed" |
 | R waves in real noise | `scripts/checks.py`: the noise of 22 Oct 14:54:30 as recorded, x2 and x3 | 99.9, 97 and 95 % of the beats found; heart rate right in all three |
 | ECG heart rate against a second sensor | `scripts/hr_agreement.py`: the PPG heart rate of each 30 s piece | within 5 % in 82 % of the pieces, and in 117 of 118 with a PPG SNR above -5 dB |
-| ECG heart rate against the ECG chip's own R-R detector | the `rtor_ms` column of the recordings, every 10 s | within 5 % in 96-98 % of the windows on 20 Oct and for the 25 g mouse; on the other days the chip misses beats (12-53 in 10 s where there are about 90), and where the PPG shows the heartbeat it agrees with this heart rate (88 of 91 windows; the other 3 are at 1 % on 26 Oct, where the PPG does not show the heartbeat) |
-| breathing rate by a second method | the strongest frequency of the breathing band (Welch) against the autocorrelation | within 10 % in 89-97 % of the windows |
+| ECG heart rate against the ECG chip's own R-R detector | `scripts/text_numbers.py`: the `rtor_ms` column, 60000 / median chip R-R in every 10 s step | within 5 % in 94 and 97 % of the steps on 20 Oct and for the 25 g mouse on 22 Oct; 46-69 % in the other runs, where the chip missed a median of 32-44 of 48-68 beats in a failed step; where the two differ and the PPG heart rate matches one, it matches this heart rate in 88 of 93 steps |
+| breathing rate by a second method | `scripts/text_numbers.py`: the strongest frequency of the breathing band (Welch) against the autocorrelation | within 10 % in 89-98 % of the steps |
 | lost and clipped samples | `scripts/quality.py` (`Recording.lost_samples`, `mains_hz`, `clipped`) | no lost samples in any of the 21 recordings; at most 0.15 % of the ECG clipped |
 
 Not checked:
