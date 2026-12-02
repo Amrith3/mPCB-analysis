@@ -34,7 +34,7 @@ py -3.13 scripts/checks.py
 | Thesis | Script | Saved in `outputs/thesis/` | Recordings |
 |---|---|---|---|
 | Figure 4.1 | `thesis/fig_system_overview.py` | `system_overview.png`: the setup photo and 4 s of each signal stage | `FILE` |
-| Figure 4.8 | `thesis/fig_analysis_steps.py` | `analysis_steps.png`: flow chart of the offline analysis | none |
+| Figure 4.10 | `thesis/fig_analysis_steps.py` | `analysis_steps.png`: flow chart of the offline analysis | none |
 | Figure 5.1 | `thesis/fig_electrode_types.py` | `electrode_types.png`: gelled electrodes against copper plates | 22 and 26 Oct, 30 g |
 | Figure 5.2 | `thesis/fig_reference_recording.py` | `reference_recording.png`: ECG, averaged beat, intervals and heart rate | `FILE` |
 | Figure 5.3 | `thesis/fig_ecg_spectrum_filters.py` | `ecg_spectrum_filters.png`: the ECG spectrum after each filter | `FILE` |
