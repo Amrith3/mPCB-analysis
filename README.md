@@ -62,6 +62,7 @@ py -3.13 scripts/checks.py
 | Section 5.5 | `scripts/red_ir_ratio.py` | `red_ir_ratio.csv`: perfusion index and red-to-infrared ratio | usable PPG and a clear ECG |
 | Section 5.6 | `thesis/temperature_stability.py` | scatter, drift and longest unchanged run of the skin temperature (printed) | all 21 and the bench |
 | Section 5.6 | `scripts/r_and_breathing.py` | R height against the breathing rate, Spearman correlation per run (printed) | the 4 runs with a usable PPG that reached 4 % |
+| Sections 5.3, 5.5, 5.6 | `scripts/text_numbers.py` | the numbers of the text that no figure or table gives: PPG clock, R marks on J, breathing estimators, the ECG chip's beat detector, optical pulse and green channel (printed) | all 5 runs |
 
 `FILE`, at the top of `mpcb/recording.py`, is the reference recording: 22 Oct, 14:54:30 (Mouse 1, 30 g,
 run 1). Any recording can be read with `Recording("data/.../file.csv")`.
