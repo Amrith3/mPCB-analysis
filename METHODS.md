@@ -20,14 +20,14 @@ Notches at or above half the sampling rate are left out.
 ### Mains notches
 
 A notch removes the ECG at its frequency too, so it is worth using only where
-the mains is much larger. Median of the 19 recordings since 24 Sep without the heating pad
+the mains is much larger. Median of the 18 recordings since 24 Sep without the heating pad
 (`scripts/notch_differences.py`; the ECG removed is measured with the mains fitted out, which itself costs
 1-2 % of the QRS):
 
 | Notch | Mains removed | ECG removed | QRS change | Used |
 |---|---|---|---|---|
-| 50 Hz | 253 µV RMS | 8 µV RMS | -0.9 % | yes |
-| 100 Hz | 12 µV RMS | 16 µV RMS | -4.9 % | no: removes more ECG than mains |
+| 50 Hz | 261 µV RMS | 9 µV RMS | -0.9 % | yes |
+| 100 Hz | 13 µV RMS | 17 µV RMS | -4.9 % | no: removes more ECG than mains |
 | 150 Hz | 72 µV RMS | 18 µV RMS | -2.7 % | yes |
 | 200 Hz | 0.8 µV RMS | 0.8 µV RMS | -0.2 % | no: nothing to remove |
 | 250 Hz | 0.6 µV RMS | 0.6 µV RMS | -0.2 % | no: mostly removed by the chip's low-pass |
@@ -93,7 +93,7 @@ pieces (`scripts/hr_agreement.py`), so there only the SNR on the R waves describ
 | ECG heart rate against a second sensor | `scripts/hr_agreement.py`: the PPG heart rate of each 30 s piece | within 5 % in 82 % of the pieces, and in 117 of 118 with a PPG SNR above -5 dB |
 | ECG heart rate against the ECG chip's own R-R detector | `scripts/text_numbers.py`: the `rtor_ms` column, 60000 / median chip R-R in every 10 s step | within 5 % in 94 and 97 % of the steps on 20 Oct and for the 25 g mouse on 22 Oct; 46-69 % in the other runs, where the chip missed a median of 32-44 of 48-68 beats in a failed step; where the two differ and the PPG heart rate matches one, it matches this heart rate in 88 of 93 steps |
 | breathing rate by a second method | `scripts/text_numbers.py`: the strongest frequency of the breathing band (Welch) against the autocorrelation | within 10 % in 89-98 % of the steps |
-| lost and clipped samples | `scripts/quality.py` (`Recording.lost_samples`, `mains_hz`, `clipped`) | no lost samples in any of the 21 recordings; at most 0.15 % of the ECG clipped |
+| lost and clipped samples | `scripts/quality.py` (`Recording.lost_samples`, `mains_hz`, `clipped`) | no lost samples in any of the 20 recordings; at most 0.15 % of the ECG clipped |
 
 Not checked:
 

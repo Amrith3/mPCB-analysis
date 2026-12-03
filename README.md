@@ -51,16 +51,16 @@ py -3.13 scripts/checks.py
 
 | Thesis | Script | What it gives | Recordings |
 |---|---|---|---|
-| Table 5.1 | `scripts/notch_differences.py` | `notch_differences.png`: the mains and the ECG each notch removes | `FILE`; the table: the 19 recordings with a usable ECG |
+| Table 5.1 | `scripts/notch_differences.py` | `notch_differences.png`: the mains and the ECG each notch removes | `FILE`; the table: the 18 recordings with a usable ECG |
 | Table 5.2 | `scripts/checks.py` | the tests on made-up signals (printed) | made-up signals, `FILE` for real noise |
 | Tables 5.3, 6.1 | `isoflurane/table.py` | `isoflurane/*.csv`: the values at each dose; prints the heart rate per dose of the two mice | the 3 dose runs |
 | Table 5.4 | `scripts/pulse_arrival.py` | `pulse_arrival.csv`: pulse arrival time and PQ in every 30 s window; prints the table per dose | the 3 dose runs |
-| Sections 5.1, 5.5 | `scripts/quality.py` | `quality.csv`: lost and clipped samples, signal quality of every recording | all 21 |
+| Sections 5.1, 5.5 | `scripts/quality.py` | `quality.csv`: lost and clipped samples, signal quality of every recording | all 20 |
 | Section 5.3 | `scripts/filter_effect.py` | `filter_effect.csv`: the J wave and what each software filter does to the QRS | the 13 recordings of at least 60 s with a clear beat and an ECG SNR above 0 dB |
 | Section 5.4 | `scripts/bench_recordings.py` | `bench_recordings.json`: the six bench recordings on human skin | bench |
 | Section 5.5 | `scripts/hr_agreement.py` | `hr_agreement.png`: PPG against ECG heart rate (Bland-Altman) | 14: usable PPG and a clear ECG |
 | Section 5.5 | `scripts/red_ir_ratio.py` | `red_ir_ratio.csv`: perfusion index and red-to-infrared ratio | usable PPG and a clear ECG |
-| Section 5.6 | `thesis/temperature_stability.py` | scatter, drift and longest unchanged run of the skin temperature (printed) | all 21 and the bench |
+| Section 5.6 | `thesis/temperature_stability.py` | scatter, drift and longest unchanged run of the skin temperature (printed) | all 20 and the bench |
 | Section 5.6 | `scripts/r_and_breathing.py` | R height against the breathing rate, Spearman correlation per run (printed) | the 4 runs with a usable PPG that reached 4 % |
 | Sections 5.3, 5.5, 5.6 | `scripts/text_numbers.py` | the numbers of the text that no figure or table gives: PPG clock, R marks on J, breathing estimators, the ECG chip's beat detector, optical pulse and green channel (printed) | all 5 runs |
 
@@ -85,4 +85,5 @@ Every function starts with a description of what it does and how; `help()` shows
 
 The isoflurane runs of 8, 20, 22 and 26 Oct 2026 (22 Oct holds two mice, 30 g and 25 g), and the six bench
 recordings on human skin of July to September (`data/human_bench.zip`). Which recordings and signals are
-used, and why, is in `METHODS.md`.
+used, and why, is in `METHODS.md`. One file, `mice_anest_20261022_153705.csv` (11 s at 256 samples per second, recorded by
+mistake), is left out of every analysis (`EXCLUDED` in `mpcb/recording.py`).

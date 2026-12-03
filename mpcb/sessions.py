@@ -21,7 +21,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 from . import analysis, filters
-from .recording import DATA, Recording, unzip
+from .recording import DATA, EXCLUDED, Recording, unzip
 
 # name: (zip in data/, folder inside it)
 SESSIONS = {
@@ -39,7 +39,7 @@ def files(name):
     """The session's CSV files in time order; unzips data/<zip>.zip the first time."""
     folder, sub = SESSIONS[name]
     unzip(folder)
-    return sorted(glob.glob(os.path.join(DATA, folder, sub, "*.csv")))
+    return sorted(f for f in glob.glob(os.path.join(DATA, folder, sub, "*.csv")) if os.path.basename(f) not in EXCLUDED)
 
 
 def started(file):

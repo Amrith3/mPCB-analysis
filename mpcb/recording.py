@@ -38,12 +38,17 @@ def output(*parts):
     return path
 
 
+# Recorded by mistake at 256 samples per second, 11 s long: left out of every analysis.
+EXCLUDED = {"mice_anest_20261022_153705.csv"}
+
+
 def all_files():
     """Every isoflurane recording in data/ (not the bench recordings on human skin), sorted by folder and
     name; every zip is unzipped first if needed."""
     for z in glob.glob(os.path.join(DATA, "mouse_isoflurane_*.zip")):
         unzip(os.path.basename(z)[:-4])
-    return sorted(glob.glob(os.path.join(DATA, "mouse_isoflurane_*", "**", "*.csv"), recursive=True))
+    return sorted(f for f in glob.glob(os.path.join(DATA, "mouse_isoflurane_*", "**", "*.csv"), recursive=True)
+                  if os.path.basename(f) not in EXCLUDED)
 
 
 class Recording:
