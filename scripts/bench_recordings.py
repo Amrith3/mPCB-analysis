@@ -12,7 +12,7 @@ their median, and a clear optical pulse if the heart band repeats clearly at 0.3
 - samples lost without a gap (firmware of early September): the mains then shows above 50 Hz and the
   times are stretched by mains / 50, so the rates are not 1.1 % high
 
-Three of the files have no settings line (they are older than it), so this script reads the CSV itself
+Two of the files (July) have no settings line (they are older than it), so this script reads the CSV itself
 instead of with mpcb.recording.Recording.
 
     py -3.13 scripts/bench_recordings.py
