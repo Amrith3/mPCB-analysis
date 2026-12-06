@@ -1,6 +1,4 @@
 """Thesis figures for the theoretical background, from simulated signals only (no recording):
-  ppg_harmonics   (A) a simulated optical signal: a sharply peaked breathing wave plus a small pulse;
-                  (B) its spectrum, where breathing harmonics fall into the cardiac band.
   filter_basics   (A) Butterworth low-pass gain for orders 1, 2 and 4 (Eq. 2.3); (B) a 50 Hz notch, Q = 30,
                   at 512 samples/s; (C) its ringing after a QRS-like pulse.
   beat_averaging  (A) a simulated beat in noise, single and averaged over 10, 100 and 1000 beats;
@@ -15,7 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-from scipy.signal import iirnotch, lfilter, freqz, welch  # noqa: E402
+from scipy.signal import iirnotch, lfilter, freqz  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
 from mpcb import plotting  # noqa: E402
@@ -24,36 +22,6 @@ from mpcb.plotting import BLUE, INK, INK_2, ORANGE  # noqa: E402
 plotting.figure_style()
 rng = np.random.default_rng(1)
 W = 6.3   # inches, full text width
-
-# ---- optical signal: breathing at 75 per minute, pulse at 420 per minute -------------------------------
-fs, T = 200.0, 60.0
-t = np.arange(0, T, 1 / fs)
-fb, fh = 75 / 60, 420 / 60
-phase = (t * fb) % 1
-breath = np.exp(-((phase - 0.5) / 0.035) ** 2)                # a short, sharp breath once per cycle
-pulse = 0.5 * (1 + np.sin(2 * np.pi * fh * t))
-ac = 0.6 * breath + 0.08 * pulse + 0.01 * rng.standard_normal(t.size)   # in % of the static light
-f, p = welch(ac, fs, nperseg=int(20 * fs), nfft=int(120 * fs))
-bpm = f * 60
-fig, ax = plt.subplots(1, 2, figsize=(W, 2.2), gridspec_kw={"width_ratios": [1, 1.3]})
-k = t < 3
-ax[0].plot(t[k], ac[k], color=INK, lw=0.9)
-ax[0].set(xlabel="Time (s)", ylabel="Pulsatile part (% of static light)")
-band = (bpm >= 300) & (bpm <= 600)
-ax[1].axvspan(300, 600, color="#efeee8", lw=0)
-ax[1].semilogy(bpm[bpm <= 900], p[bpm <= 900], color=INK, lw=0.9)
-pk = lambda x: p[np.argmin(abs(bpm - x))]                  # noqa: E731
-ax[1].plot([420], [pk(420) * 2.5], "v", color=ORANGE, ms=4)
-ax[1].text(420, 3e-5, "heart, 420", ha="center", color=ORANGE, fontsize=7,
-           bbox=dict(boxstyle="square,pad=0.15", fc="#efeee8", ec="none"))
-ax[1].annotate("breathing, 75", (75, pk(75)), xytext=(6, 2), textcoords="offset points", color=BLUE, fontsize=7)
-ax[1].text(450, 1.5e-8, "cardiac band", ha="center", va="bottom", color=INK_2, fontsize=7)
-ax[1].set(xlabel="Frequency (min$^{-1}$)", ylabel="Power (a.u.)", xlim=(0, 900), ylim=(1e-8, None))
-ax[1].grid(False)
-plotting.letter(ax[0], "A"); plotting.letter(ax[1], "B")
-fig.tight_layout(); plotting.save(fig, "ppg_harmonics", "thesis"); plt.close(fig)
-stronger = [h * 75 for h in range(4, 9) if pk(h * 75) > pk(420)]
-print("breathing harmonics in 300-600 per minute stronger than the heart line:", stronger)
 
 # ---- filters ------------------------------------------------------------------------------------------
 fig, ax = plt.subplots(1, 3, figsize=(W, 2.1))
