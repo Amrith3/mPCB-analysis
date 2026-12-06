@@ -1,5 +1,5 @@
-"""Thesis figure: the reference recording (mpcb.recording.FILE) as four panels: the ECG, the averaged beat,
-the beat intervals and the heart rate, with the traces smoothed by a Gaussian filter for display.
+"""Thesis figure: the reference recording (mpcb.recording.FILE) as two panels: 2 s of the ECG and the averaged
+beat, with the traces smoothed by a Gaussian filter for display. Heart rate and SDNN are printed, not plotted.
 
     py -3.13 thesis/fig_reference_recording.py      saves outputs/thesis/reference_recording.png
 
@@ -28,8 +28,6 @@ from mpcb.recording import FILE, output  # noqa: E402
 
 SIGMA_MS = 0.5
 SHOW_S = (600.0, 602.0)       # the 2 s of the ECG shown
-RR_RANGE = (150, 180)         # ms, axis of the interval histogram
-HR_RANGE = (340, 390)         # min-1, axis of the heart rate
 BEAT_MS = (-40, 40)
 WINDOW_S = 5
 
@@ -87,9 +85,9 @@ def smooth_samples(y):
     return gaussian_filter1d(y, SIGMA_MS / 1000 * fs)
 
 panels.figure_style()
-fig = plt.figure(figsize=(6.3, 4.6), layout="constrained")
-grid = fig.add_gridspec(2, 3, height_ratios=[1, 1.05])
-ax = fig.add_subplot(grid[0, :])
+fig = plt.figure(figsize=(6.3, 2.4), layout="constrained")
+grid = fig.add_gridspec(1, 3)
+ax = fig.add_subplot(grid[0, :2])
 show = (t >= t[0] + SHOW_S[0] - 0.05) & (t < t[0] + SHOW_S[1] + 0.05)
 ts = t[show] - t[0] - SHOW_S[0]
 fine = np.arange(0, SHOW_S[1] - SHOW_S[0], 0.0005)
@@ -102,7 +100,7 @@ ax.set_xlabel("Time (s)")
 ax.set_ylabel("ECG (µV)")
 panels.letter(ax, "A")
 
-ax = fig.add_subplot(grid[1, 0])
+ax = fig.add_subplot(grid[0, 2])
 sm_mean = gaussian_filter1d(mean, SIGMA_MS / 0.25)
 sm_sd = gaussian_filter1d(sd, SIGMA_MS / 0.25)
 ax.fill_between(lag, sm_mean - sm_sd, sm_mean + sm_sd, color=panels.BLUE, alpha=0.18, linewidth=0)
@@ -112,18 +110,5 @@ ax.set_xlabel("Time from R (ms)")
 ax.set_ylabel("ECG (µV)")
 panels.letter(ax, "B")
 
-ax = fig.add_subplot(grid[1, 1])
-ax.hist(rr, bins=np.arange(RR_RANGE[0], RR_RANGE[1] + 0.5, 1), color=panels.BLUE)
-ax.set_xlim(*RR_RANGE)
-ax.set_xlabel("R–R interval (ms)")
-ax.set_ylabel("Beats")
-panels.letter(ax, "C")
-
-ax = fig.add_subplot(grid[1, 2])
-ax.plot(mid, hr, color=panels.BLUE)
-ax.set_ylim(*HR_RANGE)
-ax.set_xlabel("Time (s)")
-ax.set_ylabel("Heart rate (beats/min)")
-panels.letter(ax, "D")
 fig.savefig(output("thesis", "reference_recording.png"), dpi=300)
 print("5 s heart rate first/last: %.0f / %.0f" % (hr[0], hr[-1]))
