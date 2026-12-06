@@ -35,16 +35,17 @@ py -3.13 scripts/checks.py
 |---|---|---|---|
 | Figures 2.3, 2.4 | `thesis/fig_background.py` | `ppg_breathing_modulations.png`, `butterworth_gain.png`: breathing modulations of a pulse wave and Butterworth gain, drawn from formulas | none |
 | Figure 4.1 | `thesis/fig_system_overview.py` | `system_overview.png`: the setup photo and 4 s of each signal stage | `FILE` |
+| Figure 4.8 | `thesis/fig_r_detection.py` | `r_detection.png`: the three steps of the R-wave detector on one 30 s piece | `FILE` |
 | Figure 5.1 | `thesis/fig_electrode_types.py` | `electrode_types.png`: gelled electrodes against copper plates | 22 and 26 Oct, 30 g |
 | Figure 5.2 | `thesis/fig_reference_recording.py` | `reference_recording.png`: ECG and averaged beat | `FILE` |
 | Figure 5.3 | `thesis/fig_ecg_spectrum_filters.py` | `ecg_spectrum_filters.png`: the ECG spectrum after each filter | `FILE` |
-| Figure 5.4 | `thesis/fig_human_bench.py` | `human_bench.png`: bench recording on human skin | bench, 9 Jul |
+| Figure 5.4 | `thesis/fig_human_bench.py` | `human_bench.png`: bench recording on human skin, with the finger temperature | bench, 9 Jul |
 | Figure 5.5 | `scripts/simultaneous.py` | `simultaneous.png` (in `outputs/`): ECG and PPG at the same time | `FILE` |
-| Figure 5.6 | `thesis/fig_ppg_heart_breath.py` | `ppg_heart_breath.png`: PPG heartbeats, breathing, spectrum and pulse on the R waves | `FILE` |
-| Figure 5.7 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose | 26 Oct |
-| Figure 5.8 | `thesis/fig_skin_temperature.py` | `skin_temperature.png`: the dose and the skin temperature over a run | 26 Oct |
-| Figures 5.9, 5.10 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`); prints the PQ, time constants and R/J values of Section 5.6 | 26 Oct |
-| Figure 5.11 | `thesis/fig_breathing_heart_rate.py` | `breathing_heart_rate.png`: breathing and heart rate as the dose changes | 26 Oct, the 3 dose runs |
+| Section 5.5 numbers | `thesis/fig_ppg_heart_breath.py` | `ppg_heart_breath.png` (no longer in the thesis); prints the heart and breathing peaks of the infrared spectrum | `FILE` |
+| Figure 5.6 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose | 26 Oct |
+| Figure 5.7 | `thesis/fig_skin_temperature.py` | `skin_temperature.png`: the dose and the skin temperature over a run | 26 Oct |
+| Figures 5.8, 5.9 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`); prints the PQ, time constants and R/J values of Section 5.6 | 26 Oct |
+| Figure 5.10 | `thesis/fig_breathing_heart_rate.py` | `breathing_heart_rate.png`: breathing and heart rate as the dose changes | 26 Oct, the 3 dose runs |
 | Figure 6.1 | `thesis/fig_random_trigger.py` | `random_trigger.png`: ECG averaged on the R waves against averages on random times | `FILE` |
 
 ## Tables and numbers

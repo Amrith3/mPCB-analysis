@@ -1,7 +1,8 @@
 """Thesis figure: the bench recording on human skin (data/human_bench.zip, 9 Jul): (A) 6 s of the ECG,
 notches at 50 Hz and its harmonics, 0.5 Hz high-pass, smoothed for display with a Gaussian (sigma
 HUMAN_SIGMA_MS) through a cubic spline; (B) the infrared heart band (0.7-3 Hz) upside down; (C) the
-averaged beat, smoothed the same way; (D) ECG and optical heart rate. Values are printed unsmoothed.
+averaged beat, smoothed the same way; (D) ECG and optical heart rate; (E) skin temperature of the finger.
+Values are printed unsmoothed.
 
     py -3.13 thesis/fig_human_bench.py      saves outputs/thesis/human_bench.png and .pdf
 """
@@ -12,6 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 from scipy.interpolate import CubicSpline  # noqa: E402
 from scipy.ndimage import gaussian_filter1d  # noqa: E402
 from scipy.signal import butter, sosfiltfilt, welch  # noqa: E402
@@ -27,7 +29,8 @@ HUMAN_SIGMA_MS = 4.0     # display smoothing; the human QRS is about ten times w
 
 plotting.figure_style()
 unzip("human_bench")
-rec = load(os.path.join(FOLDER, "h_0709_123253.csv"))
+PATH = os.path.join(FOLDER, "h_0709_123253.csv")
+rec = load(PATH)
 t, tp, fsp = rec["t"], rec["tp"], rec["fsp"]
 r, pieces, hp = human_beats(rec["ecg"], t)
 rt = t[r]
@@ -35,7 +38,7 @@ light = filters.ppg_lowpass(rec["ir"], fsp)
 heart = sosfiltfilt(butter(2, [0.7, 3.0], "bandpass", fs=fsp, output="sos"), light)
 start, length = t[0] + 60, 6
 fig = plt.figure(figsize=(6.3, 4.6), layout="constrained")
-grid = fig.add_gridspec(3, 2, height_ratios=[1, 1, 1.2])
+grid = fig.add_gridspec(3, 3, height_ratios=[1, 1, 1.2])
 ax_a = fig.add_subplot(grid[0, :])
 k = (t >= start) & (t < start + length)
 hp_smooth = gaussian_filter1d(hp, HUMAN_SIGMA_MS / 1000 * FS)
@@ -96,8 +99,16 @@ ax_d.plot(omid[~oreg], ohr[~oreg], "o", color=plotting.ORANGE, markerfacecolor="
 ax_d.set_ylim(40, 100)
 ax_d.set_xlabel("Time (s)")
 ax_d.set_ylabel("Heart rate (beats/min)")
-ax_d.legend(loc="lower right")
-for ax, text in zip((ax_a, ax_b, ax_c, ax_d), "ABCD"):
+ax_d.legend(loc="upper right")
+ax_e = fig.add_subplot(grid[2, 2])
+raw = pd.read_csv(PATH, comment="#", usecols=["time_s", "temp_c"], low_memory=False).dropna()
+tt, temp = raw["time_s"].to_numpy(), raw["temp_c"].to_numpy()
+ax_e.plot(tt - t[0], temp, color=plotting.BLUE, linewidth=1.0)
+ax_e.set_xlabel("Time (s)")
+ax_e.set_ylabel("Skin temperature (°C)")
+print("finger temperature %.2f to %.2f °C, first %.2f, last %.2f, over %.0f s"
+      % (temp.min(), temp.max(), temp[0], temp[-1], tt[-1] - tt[0]))
+for ax, text in zip((ax_a, ax_b, ax_c, ax_d, ax_e), "ABCDE"):
     plotting.letter(ax, text)
 fig.align_ylabels([ax_a, ax_b, ax_c])
 plotting.save(fig, "human_bench", "thesis")
