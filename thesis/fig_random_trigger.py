@@ -31,7 +31,7 @@ rt = rt[~np.isnan(rt)]
 t = rec.t_ecg
 x_show = rec.ecg_filtered()
 raw = sosfiltfilt(butter(2, 0.5, "highpass", fs=FS, output="sos"), rec.ecg)     # not notched
-lag = np.arange(-60, 60.25, 0.25)
+lag = np.arange(-100, 60.25, 0.25)    # from -100 ms, so the P wave is in view
 read = CubicSpline(t, raw)
 ok = (rt + lag[0] / 1000 > t[0]) & (rt + lag[-1] / 1000 < t[-1])
 on_r = np.median(read(rt[ok, None] + lag / 1000), axis=0)
@@ -54,7 +54,7 @@ ax_a.set_ylabel("ECG (µV)")
 ax_b = fig.add_subplot(grid[0, 1])
 ax_b.fill_between(lag, lo, hi, color="0.8", linewidth=0, label="random times")
 ax_b.plot(lag, on_r, color=plotting.BLUE, label="on the R waves")
-ax_b.set_xlim(-60, 60)
+ax_b.set_xlim(-100, 60)
 ax_b.set_xlabel("Time from R (ms)")
 ax_b.set_ylabel("Averaged signal (µV)")
 ax_b.legend(loc="upper right")

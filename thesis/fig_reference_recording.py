@@ -28,7 +28,8 @@ from mpcb.recording import FILE, output  # noqa: E402
 
 SIGMA_MS = 0.5
 SHOW_S = (600.0, 602.0)       # the 2 s of the ECG shown
-BEAT_MS = (-40, 40)
+BEAT_MS = (-100, 40)          # drawn; wide enough for the P wave (PQ about 68 ms here)
+PICK_MS = (-40, 40)           # where a beat must match the average to count as free of artefacts
 WINDOW_S = 5
 
 settings = dict(p.split("=") for p in open(FILE).readline().split() if "=" in p)
@@ -51,13 +52,15 @@ r, rt = r[ok], rt[ok]
 
 # beats on a fine grid, read between samples
 lag = np.arange(BEAT_MS[0], BEAT_MS[1] + 0.25, 0.25)
-read = CubicSpline(t, x)
+xb = filters.ecg_highpass(filters.mains_fitted_out(rec["ecg"], fs), fs)   # beat shape: mains fitted out, as for the intervals
+read = CubicSpline(t, xb)
 room = (rt + lag[0] / 1000 > t[0]) & (rt + lag[-1] / 1000 < t[-1])
 beats = read(rt[room, None] + lag / 1000)
 qrs = (lag >= -15) & (lag <= 25)
 height = np.ptp(beats[:, qrs], axis=1)
 template = np.median(beats, axis=0)
-corr = np.array([np.corrcoef(b, template)[0, 1] for b in beats])
+pick = (lag >= PICK_MS[0]) & (lag <= PICK_MS[1])
+corr = np.array([np.corrcoef(b[pick], template[pick])[0, 1] for b in beats])
 clean = (np.abs(height / np.median(height) - 1) <= 0.25) & (corr >= 0.9)
 mean, sd = beats[clean].mean(axis=0), beats[clean].std(axis=0)
 rr = np.diff(rt) * 1000
