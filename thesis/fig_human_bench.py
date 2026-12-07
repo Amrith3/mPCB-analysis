@@ -25,7 +25,7 @@ from bench_recordings import FOLDER, FS, averaged, human_beats, load  # noqa: E4
 from mpcb import filters, plotting  # noqa: E402
 from mpcb.recording import unzip  # noqa: E402
 
-HUMAN_SIGMA_MS = 4.0     # display smoothing; the human QRS is about ten times wider than the mouse's
+HUMAN_SIGMA_MS = 6.0     # cosmetic display smoothing, -3 dB near 22 Hz; keeps 77 % of the averaged QRS height
 
 plotting.figure_style()
 unzip("human_bench")
