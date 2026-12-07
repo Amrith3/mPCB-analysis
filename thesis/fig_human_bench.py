@@ -25,6 +25,7 @@ from bench_recordings import FOLDER, FS, averaged, human_beats, load  # noqa: E4
 from mpcb import filters, plotting  # noqa: E402
 from mpcb.recording import unzip  # noqa: E402
 
+FINGER_OFF_S = 123.0     # panel E ends here: afterwards the sensor is off the skin
 HUMAN_SIGMA_MS = 6.0     # cosmetic display smoothing, -3 dB near 22 Hz; keeps 77 % of the averaged QRS height
 
 plotting.figure_style()
@@ -103,6 +104,8 @@ ax_d.legend(loc="upper right")
 ax_e = fig.add_subplot(grid[2, 2])
 raw = pd.read_csv(PATH, comment="#", usecols=["time_s", "temp_c"], low_memory=False).dropna()
 tt, temp = raw["time_s"].to_numpy(), raw["temp_c"].to_numpy()
+on_skin = tt - t[0] < FINGER_OFF_S          # the finger was lifted off the sensor at 123.5 s (infrared fell to a fifth)
+tt, temp = tt[on_skin], temp[on_skin]
 ax_e.plot(tt - t[0], temp, color=plotting.BLUE, linewidth=1.0)
 ax_e.set_xlabel("Time (s)")
 ax_e.set_ylabel("Skin temperature (°C)")
