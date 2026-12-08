@@ -42,7 +42,7 @@ py -3.13 scripts/checks.py
 | Figure 5.3 | `thesis/fig_human_bench.py` | `human_bench.png`: bench recording on human skin, with the finger temperature | bench, 9 Jul |
 | Figure 5.4 | `scripts/simultaneous.py` | `simultaneous.png` (in `outputs/`): ECG and PPG at the same time | `FILE` |
 | Section 5.5 numbers | `thesis/fig_ppg_heart_breath.py` | `ppg_heart_breath.png` (no longer in the thesis); prints the heart and breathing peaks of the infrared spectrum | `FILE` |
-| Figure 5.5 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose | 26 Oct |
+| Figure 5.5 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose, labelled with the perfusion index in % of 1 % | 26 Oct |
 | Figure 5.6 | `thesis/fig_skin_temperature.py` | `skin_temperature.png`: the dose and the skin temperature over a run | 26 Oct |
 | Figures 5.8, 5.9 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`); prints the PQ, time constants and R/J values of Section 5.6 | 26 Oct |
 | Figure 5.7 | `thesis/fig_breathing_heart_rate.py` | `breathing_heart_rate.png`: breathing and heart rate as the dose changes | 26 Oct, the 3 dose runs |
