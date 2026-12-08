@@ -33,15 +33,13 @@ py -3.13 scripts/checks.py
 
 | Thesis | Script | Saved in `outputs/thesis/` | Recordings |
 |---|---|---|---|
-| Figure 2.3 | `thesis/fig_background.py` | `butterworth_gain.png`: Butterworth gain, drawn from formulas; also `ppg_breathing_modulations.png` (no longer in the thesis) | none |
+| Figure 2.3 | `thesis/fig_background.py` | `butterworth_gain.png`: Butterworth gain, drawn from formulas | none |
 | Figure 4.1 | `thesis/fig_system_overview.py` | `system_overview.png`: the setup photo and 4 s of each signal stage | `FILE` |
 | Figure 4.8 | `thesis/fig_r_detection.py` | `r_detection.png`: the three steps of the R-wave detector on one 30 s piece | `FILE` |
-| (removed) | `thesis/fig_electrode_types.py` | `electrode_types.png` (no longer in the thesis): gelled electrodes against copper plates | 22 and 26 Oct, 30 g |
 | Figure 5.1 | `thesis/fig_reference_recording.py` | `reference_recording.png`: ECG and averaged beat (mains fitted out for the beat) | `FILE` |
 | Figure 5.2 | `thesis/fig_ecg_spectrum_filters.py` | `ecg_spectrum_filters.png`: the ECG spectrum after each filter | `FILE` |
 | Figure 5.3 | `thesis/fig_human_bench.py` | `human_bench.png`: bench recording on human skin, with the finger temperature | bench, 9 Jul |
 | Figure 5.4 | `scripts/simultaneous.py` | `simultaneous.png` (in `outputs/`): ECG and PPG at the same time | `FILE` |
-| Section 5.5 numbers | `thesis/fig_ppg_heart_breath.py` | `ppg_heart_breath.png` (no longer in the thesis); prints the heart and breathing peaks of the infrared spectrum | `FILE` |
 | Figure 5.5 | `thesis/fig_ppg_pulse_doses.py` | `ppg_pulse_doses.png`: the averaged PPG pulse at each dose, labelled with the perfusion index in % of 1 % | 26 Oct |
 | Figure 5.6 | `thesis/fig_skin_temperature.py` | `skin_temperature.png`: the dose and the skin temperature over a run | 26 Oct |
 | Figures 5.8, 5.9 | `thesis/fig_pq_and_rj.py` | `pq_every_beat.png`, `r_vs_j.png`: PQ and (R - S)/(J - S) of every beat (uses `thesis/pq_every_beat.py`); prints the PQ, time constants and R/J values of Section 5.6 | 26 Oct |
@@ -53,14 +51,15 @@ py -3.13 scripts/checks.py
 
 | Thesis | Script | What it gives | Recordings |
 |---|---|---|---|
-| Table 5.1 | `scripts/notch_differences.py` | `notch_differences.png`: the mains and the ECG each notch removes | `FILE`; the table: the 18 recordings with a usable ECG |
+| Table 5.1 | `scripts/notch_differences.py` | the mains and the ECG each notch removes (printed) | `FILE`; the table: the 18 recordings with a usable ECG |
 | Table 5.2 | `scripts/checks.py` | the tests on made-up signals (printed) | made-up signals, `FILE` for real noise |
 | Tables 5.3, 6.1 | `isoflurane/table.py` | `isoflurane/*.csv`: the values at each dose; prints the heart rate per dose of the two mice | the 3 dose runs |
 | Table 5.4 | `scripts/pulse_arrival.py` | `pulse_arrival.csv`: pulse arrival time and PQ in every 30 s window; prints the table per dose | the 3 dose runs |
 | Sections 5.1, 5.5 | `scripts/quality.py` | `quality.csv`: lost and clipped samples, signal quality of every recording | all 20 |
 | Section 5.3 | `scripts/filter_effect.py` | `filter_effect.csv`: the J wave and what each software filter does to the QRS | the 13 recordings of at least 60 s with a clear beat and an ECG SNR above 0 dB |
 | Section 5.4 | `scripts/bench_recordings.py` | `bench_recordings.json`: the six bench recordings on human skin | bench |
-| Section 5.5 | `scripts/hr_agreement.py` | `hr_agreement.png`: PPG against ECG heart rate (Bland-Altman) | 14: usable PPG and a clear ECG |
+| Section 5.5 | `scripts/hr_agreement.py` | PPG against ECG heart rate: bias and limits of agreement (printed) | 14: usable PPG and a clear ECG |
+| Section 5.5 | `thesis/fig_ppg_heart_breath.py` | the heart and breathing peaks of the infrared spectrum and the optical pulse averaged on the R waves (printed) | `FILE` |
 | Section 5.5 | `scripts/red_ir_ratio.py` | `red_ir_ratio.csv`: perfusion index and red-to-infrared ratio | usable PPG and a clear ECG |
 | Section 5.6 | `thesis/temperature_stability.py` | scatter, drift and longest unchanged run of the skin temperature (printed) | all 20 and the bench |
 | Section 5.6 | `scripts/r_and_breathing.py` | R height against the breathing rate, Spearman correlation per run (printed) | the 4 runs with a usable PPG that reached 4 % |

@@ -1,5 +1,5 @@
 """Heart rate from the PPG against heart rate from the ECG (the reference), in every recording in
-data/ with a usable PPG: a Bland-Altman plot (Bland and Altman 1986, Lancet 327:307-310).
+data/ with a usable PPG: Bland-Altman bias and limits of agreement (Bland and Altman 1986, Lancet 327:307-310).
 
 Recordings where the ECG's beat repeats clearly in fewer than half the 30 s pieces are left out
 (the ECG is the reference). One value pair per 30 s piece in which the beat repeats clearly:
@@ -13,11 +13,10 @@ import io
 import os
 import sys
 
-import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the main folder
-from mpcb import analysis, filters, plotting  # noqa: E402
+from mpcb import analysis, filters  # noqa: E402
 from mpcb.recording import Recording, all_files  # noqa: E402
 from mpcb.sessions import started  # noqa: E402
 
@@ -61,7 +60,6 @@ for f in sorted(all_files(), key=os.path.basename):
         print("  %s: %d, %d" % (os.path.basename(f), len(pairs), np.sum(np.abs(q / e - 1) <= 0.05)))
 
 ecg_hr, ppg_hr, ppg_snr, breath_rate = np.array(ecg_hr), np.array(ppg_hr), np.array(ppg_snr), np.array(breath_rate)
-mean = (ecg_hr + ppg_hr) / 2
 diff = ppg_hr - ecg_hr
 bias, sd = np.mean(diff), np.std(diff, ddof=1)
 within = np.mean(np.abs(diff / ecg_hr) <= 0.05)
@@ -87,50 +85,3 @@ print("PPG wrong: %d read low; %d at a whole multiple of the breathing rate (%s 
                             (~right & ~on_breath).sum(), np.isnan(breath_rate[~right & ~on_breath]).sum()))
 print("PPG wrong, by recording:", {s: int(np.sum(~right[np.array(session) == s])) for s in dict.fromkeys(session)})
 
-plotting.figure_style()
-fig = plt.figure(figsize=(6.3, 5.6), layout="constrained")
-top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.15])
-ax = top.subplots()
-ax.set_title("Heart rate of each 30 s piece", loc="left", pad=14)
-piece = np.arange(1, len(ecg_hr) + 1)
-ax.plot(piece, ecg_hr, "o-", color=plotting.BLUE, markersize=2.5, linewidth=0.8, label="ECG")
-ax.plot(piece, ppg_hr, "o", color=plotting.ORANGE, markersize=2.5, markeredgewidth=0, label="PPG")
-starts = [0] + [i for i in range(1, len(session)) if session[i] != session[i - 1]]
-for k, s in enumerate(starts):
-    end = starts[k + 1] if k + 1 < len(starts) else len(session)
-    if s:
-        ax.axvline(s + 0.5, color=plotting.AXIS, linewidth=0.5, zorder=0)
-    ax.text((s + end) / 2 + 0.5, 1.02, session[s], transform=ax.get_xaxis_transform(), ha="center",
-            fontsize=7, color=plotting.INK_2)
-ax.set_xlim(0.5, len(piece) + 0.5)
-ax.set_xlabel("30 s piece, in time order")
-ax.set_ylabel("Heart rate (beats/min)")
-ax.legend(loc="lower center", ncol=2)
-plotting.letter(ax, "A")
-
-axes = bottom.subplots(1, 2)
-ax = axes[0]
-ax.set_title("PPG against ECG", loc="left")
-ax.plot(ecg_hr, ppg_hr, "o", color=plotting.INK_2, markersize=3, alpha=0.5, markeredgewidth=0)
-low, high = 200, 650
-ax.plot([low, high], [low, high], color=plotting.AXIS, linewidth=0.8, zorder=0)
-ax.set_xlim(low, high)
-ax.set_ylim(low, high)
-ax.set_aspect("equal")
-ax.set_xlabel("ECG heart rate (beats/min)")
-ax.set_ylabel("PPG heart rate (beats/min)")
-plotting.letter(ax, "B")
-
-ax = axes[1]
-ax.plot(mean, diff, "o", color=plotting.INK_2, markersize=3, alpha=0.5, markeredgewidth=0)
-for y, text in [(bias, "bias %.1f" % bias), (bias + 1.96 * sd, "+1.96 SD %.0f" % (bias + 1.96 * sd)),
-                (bias - 1.96 * sd, "−1.96 SD %.0f" % (bias - 1.96 * sd))]:
-    ax.axhline(y, color=plotting.INK_2, linewidth=0.8, linestyle="-" if text.startswith("bias") else "--")
-    ax.text(1.0, y, " " + text, transform=ax.get_yaxis_transform(), va="center", fontsize=6.5, color=plotting.INK_2)
-ax.set_title("Bland-Altman: %.0f %% of %d pieces within 5 %%" % (100 * within, len(diff)), loc="left")
-ax.set_xlabel("Mean of ECG and PPG (beats/min)")
-ax.set_ylabel("PPG − ECG (beats/min)")
-plotting.letter(ax, "C")
-bottom.align_titles()
-
-plotting.save(fig, "hr_agreement")

@@ -104,15 +104,10 @@ Not checked:
 | SpO2 | not worked out: no calibration for this sensor |
 | differences between animals | 2 mice in 3 runs (the 30 g mouse on 22 and 26 Oct), so every result is within one animal |
 
-## Figures
+## Optical against electrical heart rate
 
-The panels of `outputs/hr_agreement.png`:
-
-| Panel | Shows |
-|---|---|
-| A | ECG and PPG heart rate of each 30 s piece, in time order |
-| B | PPG against ECG; on the line they agree |
-| C | Bland-Altman: PPG - ECG against their mean; the bias (solid) and the limits of agreement, bias ± 1.96 SD (dashed) |
+`scripts/hr_agreement.py` compares the two rates in every 30 s piece and prints the Bland-Altman bias and
+limits of agreement (bias ± 1.96 SD).
 
 Where the PPG is wrong (38 of 206 pieces) it reads low in all but one, and in 13 it is twice the
 breathing rate: at 1 % isoflurane the mouse breathes about 200 times a minute, and the second harmonic of
