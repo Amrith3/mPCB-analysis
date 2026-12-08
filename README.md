@@ -33,7 +33,7 @@ py -3.13 scripts/checks.py
 
 | Thesis | Script | Saved in `outputs/thesis/` | Recordings |
 |---|---|---|---|
-| Figures 2.3, 2.4 | `thesis/fig_background.py` | `ppg_breathing_modulations.png`, `butterworth_gain.png`: breathing modulations of a pulse wave and Butterworth gain, drawn from formulas | none |
+| Figure 2.3 | `thesis/fig_background.py` | `butterworth_gain.png`: Butterworth gain, drawn from formulas; also `ppg_breathing_modulations.png` (no longer in the thesis) | none |
 | Figure 4.1 | `thesis/fig_system_overview.py` | `system_overview.png`: the setup photo and 4 s of each signal stage | `FILE` |
 | Figure 4.8 | `thesis/fig_r_detection.py` | `r_detection.png`: the three steps of the R-wave detector on one 30 s piece | `FILE` |
 | (removed) | `thesis/fig_electrode_types.py` | `electrode_types.png` (no longer in the thesis): gelled electrodes against copper plates | 22 and 26 Oct, 30 g |
