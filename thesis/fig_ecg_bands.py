@@ -15,7 +15,7 @@ Ours:
   Heart rate: the 10 s values of all five isoflurane runs (sessions.vitals), 1st to 99th percentile.
   HRV: from 0.15 Hz, as published for the mouse, up to half the slowest heart rate, because one R-R
   interval per beat holds no rhythm faster than half the heart rate.
-Published: Kligfield et al. 2007 (diagnostic 0.05-150 Hz, monitor 0.5-40 Hz, slowest human heart rate
+Published: Kligfield et al. 2007 (diagnostic 0.05-150 Hz, monitor high cut 40 Hz, slowest human heart rate
 40 per minute); Bhadouria et al. 2025 (fastest human heart rate 3.3 Hz, mouse heart rate 4-11 Hz);
 Sedaghat et al. 2017 (implanted telemetry 1-200 Hz, high-frequency QRS 200-500 Hz); Ai et al. 1996 (98 %
 of the mouse ECG's power below 300 Hz); Shaffer & Ginsberg 2017 (human HRV 0.04-0.4 Hz); Tomsits et al.
@@ -76,7 +76,7 @@ def text(value):
 # rows: (group, label, [(kind, low, high, label)]); kind "ours", "mouse" or "human"; low 0 = from 0 Hz
 ROWS = [
     ("Recorders", "Diagnostic ECG, human", [("human", 0.05, 150, "0.05–150")]),
-    ("Recorders", "Clinical monitor, human", [("human", 0.5, 40, "0.5–40")]),
+    ("Recorders", "Clinical monitor, human", [("human", 0, 40, "up to 40")]),
     ("Recorders", "Implanted telemetry, mouse", [("mouse", 1, 200, "1–200")]),
     ("Recorders", "This board, −3 dB", [("ours", *BOARD_HZ, "0.8–162")]),
     ("ECG waveform: must lie inside the band", "Whole ECG, 98 % of the power",
